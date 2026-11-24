@@ -1,0 +1,7 @@
+{
+  "name": "reel-tracker",
+  "platforms": ["android"],
+  "android": {
+    "modules": ["expo.modules.reeltracker.ReelTrackerModule"]
+  }
+}
