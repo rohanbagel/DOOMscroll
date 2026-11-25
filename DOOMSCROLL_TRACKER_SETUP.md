@@ -87,7 +87,7 @@ mkdir -p modules/reel-tracker/android/src/main/res/xml
 
 ### 4.3. TypeScript Export: `modules/reel-tracker/index.ts`
 ```typescript
-import { requireNativeModule } from 'expo-modules-core';
+import { requireNativeModule } from 'expo';
 
 interface ReelTrackerModuleType {
   isAccessibilityEnabled(): boolean;
@@ -315,7 +315,7 @@ npx expo-modules-autolinking resolve --platform android
 npm run android -- --device
 ```
 
-On Windows, the [CMake config plugin](app/plugins/withWindowsCmakePaths.js) shortens generated C++ object paths to fit Ninja's path limit.
+On Windows, the [CMake config plugin](app/plugins/withWindowsCmakePaths.js) shortens generated C++ object paths to fit Ninja's path limit. If a Windows Android Emulator hits a Metro `ProtocolException` over `10.0.2.2`, forward Metro over USB with `adb reverse tcp:8081 tcp:8081` and set the Dev Menu debug server host to `localhost:8081`.
 
 ---
 
