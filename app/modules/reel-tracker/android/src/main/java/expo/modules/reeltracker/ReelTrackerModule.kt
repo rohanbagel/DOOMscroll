@@ -32,7 +32,7 @@ class ReelTrackerModule : Module() {
             return@Function prefs.getInt("today_count", 0)
         }
 
-        Function("resetTodayReelCount") {
+        Function<Unit>("resetTodayReelCount") {
             val context = appContext.reactContext ?: return@Function
             val prefs = context.getSharedPreferences("doomscroll_prefs", Context.MODE_PRIVATE)
             prefs.edit().putInt("today_count", 0).apply()

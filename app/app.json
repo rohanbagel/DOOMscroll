@@ -35,7 +35,8 @@
           "backgroundColor": "#ffffff"
         }
       ],
-      "./plugins/withAccessibilityService"
+      "./plugins/withAccessibilityService",
+      "./plugins/withWindowsCmakePaths"
     ],
     "experiments": {
       "typedRoutes": true
