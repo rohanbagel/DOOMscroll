@@ -1,32 +1,15 @@
 # Doomscroll Tracker (Instagram Reel Tracker)
-### Complete Expo + Android Accessibility Service Setup Guide ($0 Free Stack)
+### Android setup and verification
 
 ---
 
-## 1. System Architecture Overview
+## 1. Personal tracking on Android
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                      Android Phone (APK)                    │
-│                                                             │
-│  ┌───────────────────────┐       ┌───────────────────────┐  │
-│  │   React Native UI     │       │ Native Android Engine │  │
-│  │   (Expo / TypeScript) │       │ (Kotlin Service)      │  │
-│  │                       │       │                       │  │
-│  │ • Leaderboard screen  │◄─────►│ • AccessibilityService│  │
-│  │ • Group Code joiner   │Bridge │ • Dwell-time filter   │  │
-│  │ • Supabase queries    │       │ • SharedPreferences  │  │
-│  └───────────┬───────────┘       └───────────▲───────────┘  │
-└──────────────┼───────────────────────────────┼──────────────┘
-               │                               │
-               ▼                               ▼
-       [Supabase Cloud]              [Instagram App Activity]
-      (PostgreSQL / API)             (Detects Reel Swipes)
-```
+DOOMscroll tracks full-screen Instagram Reels on Android. In the **Tracker** tab, **Reels today** and **Previous 6 days** cover seven local calendar dates. If an older build stored a count with no date, the app preserves it as **Undated reels**.
 
-- **Kotlin Native Layer**: Runs in the background via Android `AccessibilityService`. Listens for Instagram window/scroll events, filters out rapid skips (<2s), and saves today's count in `SharedPreferences`.
-- **React Native Layer (Expo)**: Handles user onboarding, permission prompts, group code assignment, and renders the live leaderboard.
-- **Backend (Supabase Free Tier)**: Serverless PostgreSQL table where each user syncs their daily count.
+Personal tracking works offline and stores daily totals on the device. It needs no DOOMscroll account, group code, or Supabase setup. Private groups and shared leaderboards are planned for a later phase.
+
+The Android accessibility service uses window, view, and pager position metadata to recognize an active Reels viewer. It counts a visit after two seconds when it can confirm the page stayed visible. During that interval, Android window-change notifications can cancel the count. The service reads view trees only for Instagram and does not read captions, usernames, comments, or messages. Snapshots without enough position evidence are skipped. Instagram compatibility still needs validation on a physical device.
 
 ---
 
@@ -45,7 +28,7 @@
 
 ## 3. Install the Expo App
 
-From the repository root, install the locked dependencies and check the starter app.
+From the repository root, install the locked dependencies and check the app.
 
 ```bash
 cd app
@@ -56,246 +39,26 @@ npm run typecheck
 
 ---
 
-## 4. Phase 2: Create the Local Native Module
+## 4. Local native tracker
 
-Create the directory structure for your local Expo native module:
+Expo autolinks the checked-in module through its [Expo module config](app/modules/reel-tracker/expo-module.config.json) and [Android build file](app/modules/reel-tracker/android/build.gradle).
 
-```bash
-mkdir -p modules/reel-tracker/android/src/main/java/expo/modules/reeltracker
-mkdir -p modules/reel-tracker/android/src/main/res/xml
-```
-
-### 4.1. Module Config: `modules/reel-tracker/expo-module.config.json`
-```json
-{
-  "name": "reel-tracker",
-  "platforms": ["android"],
-  "android": {
-    "modules": ["expo.modules.reeltracker.ReelTrackerModule"]
-  }
-}
-```
-
-### 4.2. Local Module Package Manifest: `modules/reel-tracker/package.json`
-```json
-{
-  "name": "reel-tracker",
-  "version": "1.0.0",
-  "main": "index.ts"
-}
-```
-
-### 4.3. TypeScript Export: `modules/reel-tracker/index.ts`
-```typescript
-import { requireNativeModule } from 'expo';
-
-interface ReelTrackerModuleType {
-  isAccessibilityEnabled(): boolean;
-  openAccessibilitySettings(): void;
-  getTodayReelCount(): number;
-  resetTodayReelCount(): void;
-}
-
-export default requireNativeModule<ReelTrackerModuleType>('ReelTracker');
-```
-
-The module's [Android build file](app/modules/reel-tracker/android/build.gradle) applies the Android library and Expo module Gradle plugins. Expo uses this file to link the Kotlin module and its resources into the app.
-
-### 4.4. Accessibility Service XML Config: `modules/reel-tracker/android/src/main/res/xml/accessibility_service_config.xml`
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
-    android:description="@string/accessibility_service_description"
-    android:packageNames="com.instagram.android"
-    android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged|typeViewScrolled"
-    android:accessibilityFlags="flagDefault"
-    android:accessibilityFeedbackType="feedbackGeneric"
-    android:canRetrieveWindowContent="true"
-    android:notificationTimeout="100" />
-```
-
-### 4.5. Background Reel Service: `modules/reel-tracker/android/src/main/java/expo/modules/reeltracker/ReelAccessibilityService.kt`
-```kotlin
-package expo.modules.reeltracker
-
-import android.accessibilityservice.AccessibilityService
-import android.content.Context
-import android.view.accessibility.AccessibilityEvent
-import android.view.accessibility.AccessibilityNodeInfo
-
-class ReelAccessibilityService : AccessibilityService() {
-
-    private var currentReelSignature: String? = null
-    private var reelEnterTimestamp: Long = 0
-    private val MIN_WATCH_TIME_MS = 2000L // 2 seconds minimum to count as a genuine view
-
-    override fun onAccessibilityEvent(event: AccessibilityEvent) {
-        if (event.packageName != "com.instagram.android") return
-
-        val rootNode = rootInActiveWindow ?: return
-
-        if (isReelsViewer(rootNode)) {
-            val newSignature = extractReelIdentifier(rootNode)
-
-            if (newSignature != null && newSignature != currentReelSignature) {
-                val now = System.currentTimeMillis()
-
-                // Only increment if user dwelled on the previous reel for at least 2 seconds
-                if (now - reelEnterTimestamp >= MIN_WATCH_TIME_MS && currentReelSignature != null) {
-                    incrementReelCount()
-                }
-
-                currentReelSignature = newSignature
-                reelEnterTimestamp = now
-            }
-        }
-    }
-
-    private fun isReelsViewer(root: AccessibilityNodeInfo): Boolean {
-        // Robust heuristic: check for audio pills or reel action layout text
-        return root.findAccessibilityNodeInfosByText("Reels").isNotEmpty() 
-            || root.findAccessibilityNodeInfosByText("Audio").isNotEmpty()
-    }
-
-    private fun extractReelIdentifier(root: AccessibilityNodeInfo): String? {
-        // Use visible author name / audio text to differentiate reels
-        val textList = mutableListOf<String>()
-        collectText(root, textList)
-        return if (textList.isNotEmpty()) textList.joinToString("_").hashCode().toString() else null
-    }
-
-    private fun collectText(node: AccessibilityNodeInfo?, list: MutableList<String>) {
-        if (node == null) return
-        node.text?.let { list.add(it.toString()) }
-        for (i in 0 until node.childCount) {
-            collectText(node.getChild(i), list)
-        }
-    }
-
-    private fun incrementReelCount() {
-        val prefs = getSharedPreferences("doomscroll_prefs", Context.MODE_PRIVATE)
-        val todayCount = prefs.getInt("today_count", 0) + 1
-        prefs.edit().putInt("today_count", todayCount).apply()
-    }
-
-    override fun onInterrupt() {}
-}
-```
-
-### 4.6. Expo Native Module Bridge: `modules/reel-tracker/android/src/main/java/expo/modules/reeltracker/ReelTrackerModule.kt`
-```kotlin
-package expo.modules.reeltracker
-
-import android.content.Context
-import android.content.Intent
-import android.provider.Settings
-import expo.modules.kotlin.modules.Module
-import expo.modules.kotlin.modules.ModuleDefinition
-
-class ReelTrackerModule : Module() {
-    override fun definition() = ModuleDefinition {
-        Name("ReelTracker")
-
-        Function("isAccessibilityEnabled") {
-            val context = appContext.reactContext ?: return@Function false
-            val enabled = Settings.Secure.getInt(
-                context.contentResolver,
-                Settings.Secure.ACCESSIBILITY_ENABLED, 0
-            )
-            return@Function enabled == 1
-        }
-
-        Function("openAccessibilitySettings") {
-            val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-            appContext.reactContext?.startActivity(intent)
-        }
-
-        Function("getTodayReelCount") {
-            val context = appContext.reactContext ?: return@Function 0
-            val prefs = context.getSharedPreferences("doomscroll_prefs", Context.MODE_PRIVATE)
-            return@Function prefs.getInt("today_count", 0)
-        }
-
-        Function<Unit>("resetTodayReelCount") {
-            val context = appContext.reactContext ?: return@Function
-            val prefs = context.getSharedPreferences("doomscroll_prefs", Context.MODE_PRIVATE)
-            prefs.edit().putInt("today_count", 0).apply()
-        }
-    }
-}
-```
+- [Accessibility service](app/modules/reel-tracker/android/src/main/java/expo/modules/reeltracker/ReelAccessibilityService.kt) and [service configuration](app/modules/reel-tracker/android/src/main/res/xml/accessibility_service_config.xml)
+- [Android accessibility snapshot adapter](app/modules/reel-tracker/android/src/main/java/expo/modules/reeltracker/InstagramAccessibilitySnapshot.kt)
+- [Instagram pager parser](app/modules/reel-tracker/android/src/main/java/expo/modules/reeltracker/InstagramReelParser.kt) and [dwell tracker](app/modules/reel-tracker/android/src/main/java/expo/modules/reeltracker/ReelDwellTracker.kt)
+- [Local count storage](app/modules/reel-tracker/android/src/main/java/expo/modules/reeltracker/ReelCountStore.kt), [Expo module bridge](app/modules/reel-tracker/android/src/main/java/expo/modules/reeltracker/ReelTrackerModule.kt), and [TypeScript interface](app/modules/reel-tracker/index.ts)
 
 ---
 
-## 5. Phase 3: Expo Config Plugin (Manifest Registration)
+## 5. Expo manifest registration
 
-The service must be registered in `AndroidManifest.xml`. With Expo CNG (Continuous Native Generation), create a config plugin:
-
-Create `plugins/withAccessibilityService.js`:
-```javascript
-const { withAndroidManifest } = require('@expo/config-plugins');
-
-const serviceName = 'expo.modules.reeltracker.ReelAccessibilityService';
-
-const withAccessibilityService = (config) => {
-  return withAndroidManifest(config, (xmlConfig) => {
-    const mainApplication = xmlConfig.modResults.manifest.application[0];
-    mainApplication.service = (mainApplication.service ?? []).filter(
-      (service) => service.$['android:name'] !== serviceName,
-    );
-
-    mainApplication.service.push({
-      $: {
-        'android:name': serviceName,
-        'android:permission': 'android.permission.BIND_ACCESSIBILITY_SERVICE',
-        'android:exported': 'true',
-      },
-      'intent-filter': [
-        {
-          action: [
-            {
-              $: {
-                'android:name': 'android.accessibilityservice.AccessibilityService',
-              },
-            },
-          ],
-        },
-      ],
-      'meta-data': [
-        {
-          $: {
-            'android:name': 'android.accessibilityservice',
-            'android:resource': '@xml/accessibility_service_config',
-          },
-        },
-      ],
-    });
-
-    return xmlConfig;
-  });
-};
-
-module.exports = withAccessibilityService;
-```
-
-Reference the plugin in `app.json`:
-```json
-{
-  "expo": {
-    "name": "doomscroll-tracker",
-    "slug": "doomscroll-tracker",
-    "plugins": [
-      "./plugins/withAccessibilityService"
-    ]
-  }
-}
-```
+Expo prebuild registers the Android accessibility service and its XML metadata through the [accessibility config plugin](app/plugins/withAccessibilityService.js) in [app.json](app/app.json).
 
 ---
 
-## 6. Phase 4: Free Supabase Database Setup
+## 6. Optional Supabase setup for future private groups
+
+Skip this section for personal tracking. The following setup prepares the backend for future private group development.
 
 1. Create a free project in the [Supabase dashboard](https://supabase.com/dashboard).
 2. Apply the [leaderboard migration](supabase/migrations/20261125000000_create_leaderboard.sql) in the project's SQL Editor. It creates the table and reserves access for the server role. App access policies belong with leaderboard authentication and group membership.
@@ -305,9 +68,9 @@ The [Supabase client](app/lib/supabase.ts) initializes when both values are set.
 
 ---
 
-## 7. Phase 5: Building and Running
+## 7. Build and test the Android app
 
-From `app/`, generate the Android project, check autolinking, and build on a connected device.
+From `app/`, generate the Android project, check autolinking, and build on a connected device. The tracker requires this native Android build because it includes the accessibility service.
 
 ```bash
 npx expo prebuild --platform android
@@ -317,16 +80,29 @@ npm run android -- --device
 
 On Windows, the [CMake config plugin](app/plugins/withWindowsCmakePaths.js) shortens generated C++ object paths to fit Ninja's path limit. If a Windows Android Emulator hits a Metro `ProtocolException` over `10.0.2.2`, forward Metro over USB with `adb reverse tcp:8081 tcp:8081` and set the Dev Menu debug server host to `localhost:8081`.
 
+Run the native unit tests from the generated `app/android/` directory.
+
+```bash
+./gradlew :reel-tracker:testDebugUnitTest
+```
+
+On Windows PowerShell, use `.\gradlew.bat :reel-tracker:testDebugUnitTest`.
+
 ---
 
-## 8. Planned Onboarding
+## 8. Enable personal tracking
 
-This checklist describes the intended flow once the tracking and leaderboard screens are built.
+1. Open DOOMscroll on Android and tap **Open accessibility settings** under **Tracker**.
+2. In Android Accessibility settings, open **DOOMscroll** under the installed services and enable it. The service needs the permission to tell when Instagram's full-screen Reels viewer is active and when its pager changes position.
+3. Return to DOOMscroll and check for **Tracking is on**.
+4. Open Instagram's full-screen Reels viewer. After watching a few Reels, return to DOOMscroll to check **Reels today** and **Previous 6 days**.
 
-1. Send the compiled `.apk` to your friends.
-2. When they open the app:
-   - Tap **"Enable Tracking"** $\rightarrow$ Takes them to Android Accessibility Settings.
-   - Find **"Doomscroll Tracker"** in Installed Apps $\rightarrow$ Toggle **ON**.
-   - (Recommended) Disable Battery Optimization for Doomscroll Tracker so Android doesn't kill it in the background.
-3. Enter their nickname and the shared **Group Code** (e.g. `THE_BOYS`).
-4. Watch the live leaderboard update as everyone scrolls!
+## 9. Verify on a physical Android device
+
+Record the phone model, Android version, and Instagram version with the test results. This checklist is pending a run on a physical Android device with Instagram installed.
+
+1. Note the starting **Reels today** count. Open the full-screen Reels viewer and stay on a distinct page for at least two seconds. Once the service has sufficient position evidence, expect one increment without needing to swipe away.
+2. Swipe past a page in under two seconds. Watch another page for at least two seconds, then stay on it while interacting with controls such as Like or playback. Expect one increment for the watched page and zero for the quick skip or control changes.
+3. Open and close comments or the share sheet, then visit Instagram Home and a profile Reels grid. During a fresh Reel, leave Instagram and return before the original two seconds elapse. Check that covered and non-viewer intervals add no counts and that the return starts a new two-second wait.
+4. Turn the accessibility service off, return to DOOMscroll, and verify **Tracking is off**. Watch a Reel and check that the saved total stays the same.
+5. Open DOOMscroll with the device offline and verify that the existing Today and history totals are available. On an upgrade from a build with a saved undated count, check that it appears separately as **Undated reels**.
