@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_service_description">Tracks Instagram Reels scroll count for Doomscroll Tracker.</string>
+</resources>

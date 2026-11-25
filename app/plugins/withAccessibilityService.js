@@ -1,17 +1,6 @@
-const { withAndroidManifest, withStringsXml } = require('@expo/config-plugins');
+const { withAndroidManifest } = require('@expo/config-plugins');
 
 const withAccessibilityService = (config) => {
-  // 1. Add description string
-  config = withStringsXml(config, (xmlConfig) => {
-    xmlConfig.modResults.resources.string = xmlConfig.modResults.resources.string || [];
-    xmlConfig.modResults.resources.string.push({
-      $: { name: 'accessibility_service_description' },
-      _: 'Tracks Instagram Reels scroll count for Doomscroll Tracker.',
-    });
-    return xmlConfig;
-  });
-
-  // 2. Add service to AndroidManifest.xml
   return withAndroidManifest(config, (xmlConfig) => {
     const mainApplication = xmlConfig.modResults.manifest.application[0];
     mainApplication.service = mainApplication.service || [];
