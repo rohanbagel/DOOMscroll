@@ -12,17 +12,27 @@ import {
 
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
-import ReelTracker from '@/modules/reel-tracker';
+import ReelTracker, { type PersonalStats } from '@/modules/reel-tracker';
 
 type TrackerReading = {
-  count: number;
-  enabled: boolean;
+  stats: PersonalStats | null;
+  enabled: boolean | null;
 };
+
+const reelDateFormat = new Intl.DateTimeFormat(undefined, {
+  weekday: 'short',
+  month: 'short',
+  day: 'numeric',
+  timeZone: 'UTC',
+});
+
+function formatReelDate(date: string) {
+  return reelDateFormat.format(new Date(`${date}T00:00:00Z`));
+}
 
 export default function TrackerScreen() {
   const colors = Colors[useColorScheme()];
   const [reading, setReading] = useState<TrackerReading | null>(null);
-  const [readFailed, setReadFailed] = useState(false);
   const [settingsFailed, setSettingsFailed] = useState(false);
 
   useFocusEffect(
@@ -30,24 +40,46 @@ export default function TrackerScreen() {
       const tracker = ReelTracker;
       if (!tracker) return;
 
-      const refresh = () => {
+      let midnightTimer: ReturnType<typeof setTimeout> | undefined;
+
+      const refreshAndSchedule = () => {
+        clearTimeout(midnightTimer);
+        const now = new Date();
+        const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+        const untilMidnight = nextMidnight.getTime() - now.getTime();
+        // Recheck the device date even if its clock or time zone changes while focused.
+        midnightTimer = setTimeout(refreshAndSchedule, Math.min(untilMidnight, 60_000));
+
+        let stats: PersonalStats | null;
+        let enabled: boolean | null;
         try {
-          setReading({
-            count: tracker.getTodayReelCount(),
-            enabled: tracker.isAccessibilityEnabled(),
-          });
-          setReadFailed(false);
+          stats = tracker.getPersonalStats();
         } catch {
-          setReading(null);
-          setReadFailed(true);
+          stats = null;
         }
+        try {
+          enabled = tracker.isAccessibilityEnabled();
+        } catch {
+          enabled = null;
+        }
+        setReading({ stats, enabled });
+        if (enabled) setSettingsFailed(false);
       };
 
-      refresh();
+      if (AppState.currentState !== 'background' && AppState.currentState !== 'inactive') {
+        refreshAndSchedule();
+      }
       const subscription = AppState.addEventListener('change', (state) => {
-        if (state === 'active') refresh();
+        if (state === 'active') {
+          refreshAndSchedule();
+        } else {
+          clearTimeout(midnightTimer);
+        }
       });
-      return () => subscription.remove();
+      return () => {
+        subscription.remove();
+        clearTimeout(midnightTimer);
+      };
     }, [])
   );
 
@@ -68,7 +100,7 @@ export default function TrackerScreen() {
   } else if (!ReelTracker) {
     status = 'Tracking unavailable';
     detail = 'Tracking requires a DOOMscroll Android build with the tracking service.';
-  } else if (readFailed) {
+  } else if (reading?.enabled === null) {
     status = 'Tracking status unavailable';
     detail = 'DOOMscroll could not read the tracking service.';
   } else if (reading) {
@@ -78,22 +110,37 @@ export default function TrackerScreen() {
     }
   }
 
+  const [today, ...history] = reading?.stats?.days ?? [];
+  const legacyCount = reading?.stats?.legacyCount ?? 0;
+
   return (
     <ScrollView
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={styles.content}>
-      <View style={styles.countSection}>
-        <Text accessibilityRole="header" style={[styles.label, { color: colors.secondaryText }]}>
-          Reels counted
-        </Text>
+      <View style={[styles.countSection, { backgroundColor: colors.accentSurface }]}>
+        <View style={styles.splitRow}>
+          <Text accessibilityRole="header" style={[styles.label, { color: colors.text }]}>
+            Reels today
+          </Text>
+          {today ? (
+            <Text style={[styles.body, { color: colors.secondaryText }]}>
+              {formatReelDate(today.date)}
+            </Text>
+          ) : null}
+        </View>
         <Text
-          accessibilityLabel={reading ? undefined : 'Reel count unavailable'}
+          accessibilityLabel={today ? undefined : 'Reel count unavailable'}
           style={[styles.count, { color: colors.accent }]}>
-          {reading ? reading.count.toLocaleString() : '—'}
+          {today ? today.count.toLocaleString() : '—'}
         </Text>
+        {reading?.stats === null ? (
+          <Text style={[styles.body, { color: colors.secondaryText }]}>
+            Could not load reel counts.
+          </Text>
+        ) : null}
       </View>
 
-      <View style={[styles.statusSection, { borderTopColor: colors.border }]}>
+      <View style={styles.statusSection}>
         <View accessibilityLiveRegion="polite" style={styles.statusText}>
           <Text accessibilityRole="header" style={[styles.status, { color: colors.text }]}>
             {status}
@@ -121,6 +168,44 @@ export default function TrackerScreen() {
           </Text>
         ) : null}
       </View>
+
+      {history.length > 0 ? (
+        <View>
+          <Text accessibilityRole="header" style={[styles.historyTitle, { color: colors.text }]}>
+            Previous 6 days
+          </Text>
+          {history.map(({ date, count }) => {
+            const dateLabel = formatReelDate(date);
+            const countLabel = count.toLocaleString();
+            return (
+              <View
+                accessible
+                accessibilityLabel={`${dateLabel}, ${countLabel} ${count === 1 ? 'reel' : 'reels'}`}
+                key={date}
+                style={[styles.splitRow, styles.historyRow, { borderColor: colors.border }]}>
+                <Text style={[styles.body, { color: colors.secondaryText }]}>{dateLabel}</Text>
+                <Text style={[styles.rowCount, { color: colors.text }]}>{countLabel}</Text>
+              </View>
+            );
+          })}
+        </View>
+      ) : null}
+
+      {legacyCount > 0 ? (
+        <View
+          accessible
+          accessibilityLabel={`Undated reels, ${legacyCount.toLocaleString()}`}
+          style={[styles.splitRow, styles.legacyRow, { borderColor: colors.border }]}>
+          <Text style={[styles.body, { color: colors.secondaryText }]}>Undated reels</Text>
+          <Text style={[styles.rowCount, { color: colors.text }]}>{legacyCount.toLocaleString()}</Text>
+        </View>
+      ) : null}
+
+      {ReelTracker ? (
+        <Text style={[styles.body, { color: colors.secondaryText }]}>
+          Your reel counts stay on this device.
+        </Text>
+      ) : null}
     </ScrollView>
   );
 }
@@ -131,12 +216,21 @@ const styles = StyleSheet.create({
     maxWidth: 560,
     alignSelf: 'center',
     paddingHorizontal: 24,
-    paddingTop: 40,
+    paddingTop: 24,
     paddingBottom: 40,
+    gap: 24,
   },
   countSection: {
-    gap: 4,
-    paddingBottom: 24,
+    borderRadius: 14,
+    padding: 20,
+    gap: 2,
+  },
+  splitRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    columnGap: 16,
   },
   label: {
     fontSize: 17,
@@ -148,20 +242,18 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   statusSection: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    paddingTop: 24,
-    gap: 18,
+    gap: 12,
   },
   statusText: {
     gap: 6,
   },
   status: {
-    fontSize: 22,
+    fontSize: 18,
     fontWeight: '700',
   },
   body: {
-    fontSize: 16,
-    lineHeight: 24,
+    fontSize: 15,
+    lineHeight: 22,
   },
   button: {
     alignSelf: 'flex-start',
@@ -175,5 +267,24 @@ const styles = StyleSheet.create({
   buttonLabel: {
     fontSize: 16,
     fontWeight: '600',
+  },
+  historyTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    marginBottom: 8,
+  },
+  historyRow: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    paddingVertical: 9,
+  },
+  legacyRow: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    paddingBottom: 9,
+  },
+  rowCount: {
+    fontSize: 15,
+    lineHeight: 22,
+    fontWeight: '600',
+    fontVariant: ['tabular-nums'],
   },
 });
