@@ -1,12 +1,12 @@
 package expo.modules.reeltracker
 
 import android.accessibilityservice.AccessibilityService
-import android.content.Context
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 
 class ReelAccessibilityService : AccessibilityService() {
 
+    private val countStore by lazy { ReelCountStore.from(this) }
     private var currentReelSignature: String? = null
     private var reelEnterTimestamp: Long = 0
     private val MIN_WATCH_TIME_MS = 2000L // 2 seconds minimum to count as a genuine view
@@ -55,9 +55,7 @@ class ReelAccessibilityService : AccessibilityService() {
     }
 
     private fun incrementReelCount() {
-        val prefs = getSharedPreferences("doomscroll_prefs", Context.MODE_PRIVATE)
-        val todayCount = prefs.getInt("today_count", 0) + 1
-        prefs.edit().putInt("today_count", todayCount).apply()
+        countStore.incrementTodayCount()
     }
 
     override fun onInterrupt() {}

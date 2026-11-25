@@ -2,7 +2,6 @@ package expo.modules.reeltracker
 
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.ComponentName
-import android.content.Context
 import android.content.Intent
 import android.provider.Settings
 import android.view.accessibility.AccessibilityManager
@@ -36,14 +35,21 @@ class ReelTrackerModule : Module() {
 
         Function("getTodayReelCount") {
             val context = appContext.reactContext ?: return@Function 0
-            val prefs = context.getSharedPreferences("doomscroll_prefs", Context.MODE_PRIVATE)
-            return@Function prefs.getInt("today_count", 0)
+            ReelCountStore.from(context).getTodayCount()
         }
 
         Function<Unit>("resetTodayReelCount") {
             val context = appContext.reactContext ?: return@Function
-            val prefs = context.getSharedPreferences("doomscroll_prefs", Context.MODE_PRIVATE)
-            prefs.edit().putInt("today_count", 0).apply()
+            ReelCountStore.from(context).resetTodayCount()
+        }
+
+        Function("getPersonalStats") {
+            val context = checkNotNull(appContext.reactContext) { "Android context unavailable" }
+            val stats = ReelCountStore.from(context).getPersonalStats()
+            mapOf(
+                "days" to stats.days.map { day -> mapOf("date" to day.date, "count" to day.count) },
+                "legacyCount" to stats.legacyCount,
+            )
         }
     }
 }
