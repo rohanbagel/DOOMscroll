@@ -77,7 +77,7 @@ internal object InstagramAccessibilitySnapshot {
             windows.any { window ->
                 if (window.id == windowId || window.layer <= layer) return@any false
                 window.getBoundsInScreen(overlay)
-                Rect.intersects(interior, overlay)
+                !overlay.isEmpty && Rect.intersects(interior, overlay)
             }
         } finally {
             windows.forEach(AccessibilityWindowInfo::recycle)
