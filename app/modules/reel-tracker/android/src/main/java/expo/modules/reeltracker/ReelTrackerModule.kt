@@ -1,8 +1,11 @@
 package expo.modules.reeltracker
 
+import android.accessibilityservice.AccessibilityServiceInfo
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
+import android.view.accessibility.AccessibilityManager
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 
@@ -12,18 +15,23 @@ class ReelTrackerModule : Module() {
 
         Function("isAccessibilityEnabled") {
             val context = appContext.reactContext ?: return@Function false
-            val enabled = Settings.Secure.getInt(
-                context.contentResolver,
-                Settings.Secure.ACCESSIBILITY_ENABLED, 0
-            )
-            return@Function enabled == 1
+            val manager = context.getSystemService(AccessibilityManager::class.java)
+                ?: return@Function false
+            val tracker = ComponentName(context, ReelAccessibilityService::class.java)
+
+            manager.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
+                .any { service ->
+                    val info = service.resolveInfo?.serviceInfo ?: return@any false
+                    info.packageName == tracker.packageName && info.name == tracker.className
+                }
         }
 
         Function("openAccessibilitySettings") {
+            val context = checkNotNull(appContext.reactContext) { "Android context unavailable" }
             val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
-            appContext.reactContext?.startActivity(intent)
+            context.startActivity(intent)
         }
 
         Function("getTodayReelCount") {

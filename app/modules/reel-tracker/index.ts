@@ -1,4 +1,5 @@
-import { requireNativeModule } from 'expo';
+import { requireOptionalNativeModule } from 'expo';
+import { Platform } from 'react-native';
 
 interface ReelTrackerModuleType {
   isAccessibilityEnabled(): boolean;
@@ -7,4 +8,9 @@ interface ReelTrackerModuleType {
   resetTodayReelCount(): void;
 }
 
-export default requireNativeModule<ReelTrackerModuleType>('ReelTracker');
+const ReelTracker =
+  Platform.OS === 'android'
+    ? requireOptionalNativeModule<ReelTrackerModuleType>('ReelTracker')
+    : null;
+
+export default ReelTracker;
