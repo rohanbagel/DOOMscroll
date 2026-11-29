@@ -125,4 +125,27 @@ begin
 end;
 $$;
 
+select set_config('request.jwt.claim.sub', '9aecb961-578c-4478-a582-196ab33610f7', true);
+
+do $$
+begin
+  for attempt in 1..10 loop
+    perform public.join_reel_group('not a real code', 'Jamie');
+  end loop;
+  begin
+    perform public.join_reel_group(current_setting('doomscroll.test_group_code'), 'Jamie');
+    raise exception 'Invite throttling did not activate' using errcode = 'XX000';
+  exception when raise_exception then
+    assert sqlerrm = 'Try again in a minute', 'Unexpected join failure';
+  end;
+
+  begin
+    perform 1 from public.reel_group_daily_totals;
+    raise exception 'The private daily totals table is exposed';
+  exception when insufficient_privilege then
+    null;
+  end;
+end;
+$$;
+
 rollback;
