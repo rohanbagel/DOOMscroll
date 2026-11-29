@@ -32,3 +32,19 @@ export function localCalendarDate(now = new Date()) {
   const day = String(now.getDate()).padStart(2, '0');
   return `${now.getFullYear()}-${month}-${day}`;
 }
+
+export function rankScores(scores: GroupMemberScore[]) {
+  const orderedScores = [...scores].sort((a, b) => {
+    if (a.reel_count === null) return b.reel_count === null ? 0 : 1;
+    if (b.reel_count === null) return -1;
+    return a.reel_count - b.reel_count;
+  });
+
+  let previousCount: number | null = null;
+  let rank = 0;
+  return orderedScores.map((score, index) => {
+    if (score.reel_count !== previousCount) rank = index + 1;
+    previousCount = score.reel_count;
+    return { ...score, rank: score.reel_count === null ? null : rank };
+  });
+}
