@@ -25,3 +25,16 @@ revoke all on table public.reel_group_members from public, anon, authenticated;
 
 create index reel_group_members_user_idx
   on public.reel_group_members (user_id, group_id);
+
+create table public.reel_group_daily_totals (
+  group_id uuid not null,
+  user_id uuid not null,
+  local_date date not null,
+  reel_count integer not null check (reel_count >= 0),
+  primary key (group_id, user_id, local_date),
+  foreign key (group_id, user_id)
+    references public.reel_group_members (group_id, user_id) on delete cascade
+);
+
+alter table public.reel_group_daily_totals enable row level security;
+revoke all on table public.reel_group_daily_totals from public, anon, authenticated;
