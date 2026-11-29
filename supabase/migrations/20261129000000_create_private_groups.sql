@@ -77,3 +77,52 @@ create table public.reel_group_join_attempts (
 
 alter table public.reel_group_join_attempts enable row level security;
 revoke all on table public.reel_group_join_attempts from public, anon, authenticated;
+
+create function public.join_reel_group(p_code text, p_display_name text)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  caller uuid := auth.uid();
+  target_group_id uuid;
+  attempt_allowed boolean;
+begin
+  if caller is null then
+    raise exception 'Sign in to join a group' using errcode = '42501';
+  end if;
+
+  insert into public.reel_group_join_attempts as attempts
+    (user_id, window_started_at, attempt_count)
+    values (caller, now(), 1)
+    on conflict (user_id) do update
+      set attempt_count = case when attempts.window_started_at <= now() - interval '1 minute'
+        then 1 else attempts.attempt_count + 1 end,
+      window_started_at = case when attempts.window_started_at <= now() - interval '1 minute'
+        then now() else attempts.window_started_at end
+      where attempts.window_started_at <= now() - interval '1 minute' or attempts.attempt_count < 10
+    returning true into attempt_allowed;
+
+  if attempt_allowed is not true then
+    raise exception 'Try again in a minute' using errcode = 'P0001';
+  end if;
+
+  select groups.id into target_group_id
+    from public.reel_groups as groups
+    where groups.invite_code = lower(btrim(p_code));
+
+  if target_group_id is null then
+    return null; -- Commit the attempt even if the code was invalid.
+  end if;
+
+  insert into public.reel_group_members (group_id, user_id, display_name)
+    values (target_group_id, caller, btrim(p_display_name))
+    on conflict (group_id, user_id) do nothing;
+
+  return target_group_id;
+end;
+$$;
+
+revoke all on function public.join_reel_group(text, text) from public, anon, authenticated;
+grant execute on function public.join_reel_group(text, text) to authenticated;
