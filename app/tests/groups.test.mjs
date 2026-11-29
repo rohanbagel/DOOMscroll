@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { localCalendarDate } from '../lib/groups/model.ts';
+import { localCalendarDate, rankScores } from '../lib/groups/model.ts';
 
 test('daily group dates follow the phone across UTC midnight', () => {
   const original = process.env.TZ;
@@ -15,4 +15,16 @@ test('daily group dates follow the phone across UTC midnight', () => {
     if (original === undefined) delete process.env.TZ;
     else process.env.TZ = original;
   }
+});
+
+test('the fewest Reels rank first and ties share a rank', () => {
+  const score = (id, count) => ({ member_id: id, display_name: id, reel_count: count });
+  const scores = [
+    score('Pending', null), score('Tied first', 0), score('Third', 4), score('Also first', 0),
+  ];
+  assert.deepEqual(
+    rankScores(scores).map(({ member_id, rank }) => [member_id, rank]),
+    [['Tied first', 1], ['Also first', 1], ['Third', 3], ['Pending', null]],
+  );
+  assert.equal(scores[0].member_id, 'Pending');
 });
