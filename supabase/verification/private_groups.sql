@@ -103,4 +103,26 @@ begin
 end;
 $$;
 
+do $$
+declare
+  target_id uuid := current_setting('doomscroll.test_group_id')::uuid;
+  code text := current_setting('doomscroll.test_group_code');
+  day date := (now() at time zone 'UTC')::date;
+begin
+  perform public.leave_reel_group(target_id);
+  perform public.sync_reel_group_total(day, 12);
+  assert not exists (select 1 from public.list_reel_groups() where id = target_id), 'Departure kept membership';
+  begin
+    perform public.read_reel_group_board(target_id, day);
+    raise exception 'Former member could still read the group';
+  exception when insufficient_privilege then
+    null;
+  end;
+
+  perform public.join_reel_group(code, 'Sam');
+  assert (select reel_count from public.read_reel_group_board(target_id, day) where display_name = 'Sam') is null,
+    'Departure retained a shared total';
+end;
+$$;
+
 rollback;
