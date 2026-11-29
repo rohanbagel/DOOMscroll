@@ -126,3 +126,23 @@ $$;
 
 revoke all on function public.join_reel_group(text, text) from public, anon, authenticated;
 grant execute on function public.join_reel_group(text, text) to authenticated;
+
+create function public.list_reel_groups()
+returns table (id uuid, name text, invite_code text)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  return query
+    select groups.id, groups.name, groups.invite_code
+    from public.reel_groups as groups
+    join public.reel_group_members as members on members.group_id = groups.id
+    where members.user_id = auth.uid()
+    order by members.joined_at desc, groups.id;
+end;
+$$;
+
+revoke all on function public.list_reel_groups() from public, anon, authenticated;
+grant execute on function public.list_reel_groups() to authenticated;
