@@ -211,3 +211,18 @@ $$;
 
 revoke all on function public.sync_reel_group_total(date, integer) from public, anon, authenticated;
 grant execute on function public.sync_reel_group_total(date, integer) to authenticated;
+
+create function public.leave_reel_group(p_group_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  delete from public.reel_group_members as members
+    where members.group_id = p_group_id and members.user_id = auth.uid();
+end;
+$$;
+
+revoke all on function public.leave_reel_group(uuid) from public, anon, authenticated;
+grant execute on function public.leave_reel_group(uuid) to authenticated;
