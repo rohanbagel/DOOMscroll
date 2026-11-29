@@ -1,0 +1,54 @@
+import { router } from 'expo-router';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { ActionButton } from '@/components/ActionButton';
+import { useColorScheme } from '@/components/useColorScheme';
+import Colors from '@/constants/Colors';
+import { useTrackingAccess } from '@/lib/useTrackingAccess';
+
+export default function SettingsScreen() {
+  const colors = Colors[useColorScheme()];
+  const { available, enabled, status, unavailable, open, openingFailed } = useTrackingAccess();
+
+  return (
+    <SafeAreaView edges={['left', 'right', 'bottom']} style={[styles.screen, { backgroundColor: colors.background }]}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <View style={[styles.panel, { backgroundColor: colors.accentSurface }]}>
+          <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>Reel tracking</Text>
+          <Text accessibilityLiveRegion="polite" style={[styles.status, { color: colors.accent }]}>{status}</Text>
+          {!available && <Text style={[styles.body, { color: colors.secondaryText }]}>{unavailable}</Text>}
+          {available && (enabled ? (
+            <ActionButton title="Open Android Accessibility settings" onPress={open} />
+          ) : (
+            <ActionButton title="Set up tracking" primary onPress={() => router.push('/tracking-setup')} />
+          ))}
+          {openingFailed && (
+            <Text accessibilityLiveRegion="polite" style={[styles.body, { color: colors.text }]}>
+              Couldn’t open Android Settings. Try again or open Accessibility from the Settings app.
+            </Text>
+          )}
+        </View>
+        <View style={styles.section}>
+          <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>Privacy</Text>
+          <Text style={[styles.body, { color: colors.secondaryText }]}>
+            DOOMscroll uses Android Accessibility to detect Instagram Reels as you watch them. Your hourly activity stays on this device.
+          </Text>
+          <Text style={[styles.body, { color: colors.secondaryText }]}>
+            If you join a private group, members can see your display name and synced daily Reel total. Leaving the group removes your shared totals from it.
+          </Text>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  content: { width: '100%', maxWidth: 560, alignSelf: 'center', padding: 24, gap: 28 },
+  panel: { padding: 18, borderRadius: 18, gap: 12 },
+  section: { gap: 10 },
+  title: { fontSize: 23, fontWeight: '800' },
+  status: { fontSize: 17, fontWeight: '700' },
+  body: { fontSize: 16, lineHeight: 24 },
+});
