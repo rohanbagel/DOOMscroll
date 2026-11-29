@@ -48,6 +48,9 @@ class ReelTrackerModule : Module() {
             val stats = ReelCountStore.from(context).getPersonalStats()
             mapOf(
                 "days" to stats.days.map { day -> mapOf("date" to day.date, "count" to day.count) },
+                "historyDays" to stats.historyDays.map { day ->
+                    mapOf("date" to day.date, "count" to day.count, "hours" to day.hours)
+                },
                 "legacyCount" to stats.legacyCount,
             )
         }
