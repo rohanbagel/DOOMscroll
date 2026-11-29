@@ -42,7 +42,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="leaderboard"
         options={{
-          title: 'Leaderboard',
+          title: 'Groups',
           tabBarIcon: ({ color }) => (
             <SymbolView
               name={{
