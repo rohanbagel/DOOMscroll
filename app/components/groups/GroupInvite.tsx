@@ -32,7 +32,7 @@ export function GroupInvite({ group }: { group: ReelGroup }) {
 }
 
 const styles = StyleSheet.create({
-  invite: { alignItems: 'flex-start', gap: 6, borderRadius: 10, padding: 14 },
+  invite: { alignItems: 'flex-start', gap: 8, borderRadius: 18, padding: 16 },
   label: { fontWeight: '600', fontSize: 14 },
   code: { fontSize: 19, fontWeight: '700', letterSpacing: 1, fontVariant: ['tabular-nums'] },
 });
