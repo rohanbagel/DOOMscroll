@@ -45,11 +45,11 @@ export function GroupDetail({ group, onLeave }: { group: ReelGroup; onLeave: () 
         {loading && <GroupMessage announce>Refreshing rankings…</GroupMessage>}
         {error && <GroupMessage announce>{error}</GroupMessage>}
         {syncFailed && !error && <GroupMessage announce>Your count could not sync. Refresh to try again.</GroupMessage>}
-        {scores && scores.length > 0 && <GroupRanking scores={scores} />}
-        {scores?.length === 0 && <GroupMessage>No members to display.</GroupMessage>}
         <View style={styles.actions}>
           <GroupButton title="Refresh rankings" disabled={loading} onPress={() => void refresh()} />
         </View>
+        {scores && scores.length > 0 && <GroupRanking scores={scores} />}
+        {scores?.length === 0 && <GroupMessage>No members to display.</GroupMessage>}
       </View>
       {confirmLeave ? (
         <View style={styles.board}>
