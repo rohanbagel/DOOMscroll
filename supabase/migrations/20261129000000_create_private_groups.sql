@@ -11,3 +11,17 @@ revoke all on table public.reel_groups from public, anon, authenticated;
 
 create unique index reel_groups_owner_name_idx
   on public.reel_groups (created_by, lower(name));
+
+create table public.reel_group_members (
+  group_id uuid not null references public.reel_groups (id) on delete cascade,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  display_name text not null check (display_name = btrim(display_name) and char_length(display_name) between 1 and 32),
+  joined_at timestamptz not null default now(),
+  primary key (group_id, user_id)
+);
+
+alter table public.reel_group_members enable row level security;
+revoke all on table public.reel_group_members from public, anon, authenticated;
+
+create index reel_group_members_user_idx
+  on public.reel_group_members (user_id, group_id);
