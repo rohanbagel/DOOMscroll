@@ -63,4 +63,22 @@ begin
 end;
 $$;
 
+do $$
+declare
+  target_id uuid := current_setting('doomscroll.test_group_id')::uuid;
+  day date := (now() at time zone 'UTC')::date;
+begin
+  perform public.sync_reel_group_total(day, 0);
+  assert (select reel_count from public.read_reel_group_board(target_id, day) where display_name = 'Sam') = 0,
+    'Zero should be a reported count';
+  perform public.sync_reel_group_total(day, 7);
+  perform public.sync_reel_group_total(day, 7);
+  perform public.sync_reel_group_total(day, 4);
+  assert (select reel_count from public.read_reel_group_board(target_id, day) where display_name = 'Sam') = 7,
+    'Duplicate or stale sync changed the count';
+  assert (select reel_count from public.read_reel_group_board(target_id, day) where display_name = 'Alex') is null,
+    'Sync wrote another member’s total';
+end;
+$$;
+
 rollback;
