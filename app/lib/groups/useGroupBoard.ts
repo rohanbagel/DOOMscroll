@@ -1,5 +1,6 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 
 import { readBoard } from './api';
 import { type GroupMemberScore, localCalendarDate } from './model';
@@ -43,7 +44,19 @@ export function useGroupBoard(groupId: string) {
 
   useFocusEffect(useCallback(() => {
     void refresh();
-    return () => { request.current += 1; };
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void refresh();
+    });
+    const timer = setInterval(() => {
+      if (AppState.currentState === 'active' && localCalendarDate() !== lastDate.current) {
+        void refresh();
+      }
+    }, 15_000);
+    return () => {
+      request.current += 1;
+      subscription.remove();
+      clearInterval(timer);
+    };
   }, [refresh]));
 
   const scores = reading?.groupId === groupId && reading.date === date ? reading.scores : undefined;
