@@ -107,3 +107,13 @@ Record the phone model, Android version, and Instagram version with the test res
 3. Open and close comments or the share sheet, then visit Instagram Home and a profile Reels grid. During a fresh Reel, leave Instagram and return before the original two seconds elapse. Check that covered and non-viewer intervals add no counts and that the return starts a new two-second wait.
 4. Turn the accessibility service off, return to DOOMscroll, and verify **Tracking is off**. Watch a Reel and check that the saved total stays the same.
 5. Open DOOMscroll with the device offline and verify that the existing Today and history totals are available. On an upgrade from a build with a saved undated count, check that it appears separately as **Undated reels**.
+
+## 9. Verify private groups
+
+1. With both Android builds connected to the same test backend, create a group on the first device and join it with the invite code on the second.
+2. Refresh each board. Confirm both names appear and the fewest Reels rank first. Members without a total for the displayed date appear as **Waiting for sync**.
+3. Watch a distinct Reel for at least two seconds in Instagram's full-screen Reels viewer, then return to DOOMscroll. Refresh on the other device and verify the total increased once. Refresh again and verify the total stays the same.
+4. Disconnect the tracking device from the network, track another Reel, and reconnect. Reopen DOOMscroll or tap **Refresh rankings** to send the updated daily total.
+5. Leave the group from one device. Refresh the other device and verify that the departed member and their total are gone.
+
+Run `npm run test:groups` inside `app/` for local date, name, invite, and ranking checks. To verify database permissions and sync rules, run [private_groups.sql](supabase/verification/private_groups.sql) against a disposable Postgres/Supabase database with the migrations applied. The SQL rolls back its test data.
