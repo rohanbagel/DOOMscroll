@@ -146,3 +146,34 @@ $$;
 
 revoke all on function public.list_reel_groups() from public, anon, authenticated;
 grant execute on function public.list_reel_groups() to authenticated;
+
+create function public.read_reel_group_board(p_group_id uuid, p_date date)
+returns table (member_id uuid, display_name text, reel_count integer)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  caller uuid := auth.uid();
+begin
+  if caller is null or not exists (
+    select 1 from public.reel_group_members as members
+      where members.group_id = p_group_id and members.user_id = caller
+  ) then
+    raise exception 'Group is unavailable' using errcode = '42501';
+  end if;
+
+  return query
+    select members.user_id, members.display_name, totals.reel_count
+    from public.reel_group_members as members
+    left join public.reel_group_daily_totals as totals
+      on totals.group_id = members.group_id and totals.user_id = members.user_id
+      and totals.local_date = p_date
+    where members.group_id = p_group_id
+    order by totals.reel_count nulls last, lower(members.display_name), members.user_id;
+end;
+$$;
+
+revoke all on function public.read_reel_group_board(uuid, date) from public, anon, authenticated;
+grant execute on function public.read_reel_group_board(uuid, date) to authenticated;
