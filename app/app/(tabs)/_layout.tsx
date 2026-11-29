@@ -2,10 +2,12 @@ import { SymbolView } from 'expo-symbols';
 import { Tabs } from 'expo-router';
 
 import Colors from '@/constants/Colors';
+import { useForegroundGroupSync } from '@/lib/groups/useForegroundGroupSync';
 import { useColorScheme } from '@/components/useColorScheme';
 import { useClientOnlyValue } from '@/components/useClientOnlyValue';
 
 export default function TabLayout() {
+  useForegroundGroupSync();
   const colors = Colors[useColorScheme()];
 
   return (
