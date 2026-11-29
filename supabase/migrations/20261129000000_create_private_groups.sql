@@ -177,3 +177,37 @@ $$;
 
 revoke all on function public.read_reel_group_board(uuid, date) from public, anon, authenticated;
 grant execute on function public.read_reel_group_board(uuid, date) to authenticated;
+
+create function public.sync_reel_group_total(p_date date, p_reel_count integer)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  caller uuid := auth.uid();
+  today_utc date := (now() at time zone 'UTC')::date;
+begin
+  if caller is null then
+    raise exception 'Sign in to sync totals' using errcode = '42501';
+  end if;
+
+  if p_date is null or p_date < today_utc - 1 or p_date > today_utc + 1
+    or p_reel_count is null or p_reel_count < 0 then
+    raise exception 'Invalid daily total' using errcode = '22023';
+  end if;
+
+  insert into public.reel_group_daily_totals as totals (group_id, user_id, local_date, reel_count)
+    select members.group_id, members.user_id, p_date, p_reel_count
+      from public.reel_group_members as members
+      where members.user_id = caller
+      order by members.group_id
+      for key share
+    on conflict (group_id, user_id, local_date) do update
+      set reel_count = excluded.reel_count
+      where excluded.reel_count > totals.reel_count;
+end;
+$$;
+
+revoke all on function public.sync_reel_group_total(date, integer) from public, anon, authenticated;
+grant execute on function public.sync_reel_group_total(date, integer) to authenticated;
