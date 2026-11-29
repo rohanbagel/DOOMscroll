@@ -93,7 +93,9 @@ export default function ActivityScreen() {
               </>
             ) : (
               <Text style={[styles.body, { color: colors.secondaryText }]}>
-                Hourly activity is available for Reels counted after hourly tracking was added.
+                {currentDay.count === 0
+                  ? 'No Reels were recorded for this day.'
+                  : 'Hourly activity is available for Reels counted after hourly tracking was added.'}
               </Text>
             )}
           </>
