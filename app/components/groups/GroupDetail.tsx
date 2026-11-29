@@ -38,7 +38,6 @@ export function GroupDetail({ group, onLeave }: { group: ReelGroup; onLeave: () 
   return (
     <View style={styles.detail}>
       <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>{group.name}</Text>
-      <GroupInvite group={group} />
       <View style={styles.board}>
         <Text accessibilityRole="header" style={[styles.heading, { color: colors.text }]}>Today’s rankings</Text>
         <GroupMessage>{dateFormat.format(new Date(`${date}T00:00:00Z`))} · Phone’s local date</GroupMessage>
@@ -51,6 +50,7 @@ export function GroupDetail({ group, onLeave }: { group: ReelGroup; onLeave: () 
         {scores && scores.length > 0 && <GroupRanking scores={scores} />}
         {scores?.length === 0 && <GroupMessage>No members to display.</GroupMessage>}
       </View>
+      <GroupInvite group={group} />
       {confirmLeave ? (
         <View style={styles.board}>
           <GroupMessage>Leaving removes your shared totals from this group.</GroupMessage>
