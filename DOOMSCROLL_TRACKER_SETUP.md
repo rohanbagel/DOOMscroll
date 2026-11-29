@@ -5,9 +5,9 @@
 
 ## 1. Personal tracking on Android
 
-DOOMscroll tracks full-screen Instagram Reels on Android. In the **Tracker** tab, **Reels today** and **Previous 6 days** cover seven local calendar dates. If an older build stored a count with no date, the app preserves it as **Undated reels**.
+DOOMscroll tracks full-screen Instagram Reels on Android. **Today** shows the current count and a **Previous week** summary for the last completed Monday–Sunday week. Expand the summary for daily totals, then tap a date to view its hourly activity. **Hourly activity** on Today opens the current day. Hourly counts start with the build that introduced them. Older daily totals are preserved, and older undated counts appear as **Undated reels**.
 
-Personal tracking works offline and stores daily totals on the device. It needs no DOOMscroll account, group code, or Supabase setup. The Groups tab optionally shares daily totals with people you invite.
+Personal tracking works offline and stores daily and hourly counts on the device. It needs no DOOMscroll account, group code, or Supabase setup. The Groups tab optionally shares daily totals with people you invite. Hourly activity stays on the device.
 
 The Android accessibility service uses window, view, and pager position metadata to recognize an active Reels viewer. It counts a visit after two seconds when it can confirm the page stayed visible. During that interval, Android window-change notifications can cancel the count. The service reads view trees only for Instagram and does not read captions, usernames, comments, or messages. Snapshots without enough position evidence are skipped. Instagram compatibility still needs validation on a physical device.
 
@@ -93,10 +93,10 @@ On Windows PowerShell, use `.\gradlew.bat :reel-tracker:testDebugUnitTest`.
 
 ## 8. Enable personal tracking
 
-1. Open DOOMscroll on Android and tap **Open accessibility settings** under **Tracker**.
+1. Open DOOMscroll on Android and tap **Set up tracking** on the welcome screen or on **Today**. Read the explanation and tap **Open Android Settings**.
 2. In Android Accessibility settings, open **DOOMscroll** under the installed services and enable it. The service needs the permission to tell when Instagram's full-screen Reels viewer is active and when its pager changes position.
 3. Return to DOOMscroll and check for **Tracking is on**.
-4. Open Instagram's full-screen Reels viewer. After watching a few Reels, return to DOOMscroll to check **Reels today** and **Previous 6 days**.
+4. Open Instagram's full-screen Reels viewer. After watching a few Reels, return to DOOMscroll to check **Reels today** and **Hourly activity**.
 
 ## 9. Verify on a physical Android device
 
