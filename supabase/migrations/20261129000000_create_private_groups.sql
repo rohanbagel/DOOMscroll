@@ -68,3 +68,12 @@ $$;
 
 revoke all on function public.create_reel_group(text, text) from public, anon, authenticated;
 grant execute on function public.create_reel_group(text, text) to authenticated;
+
+create table public.reel_group_join_attempts (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  window_started_at timestamptz not null,
+  attempt_count integer not null check (attempt_count > 0)
+);
+
+alter table public.reel_group_join_attempts enable row level security;
+revoke all on table public.reel_group_join_attempts from public, anon, authenticated;
