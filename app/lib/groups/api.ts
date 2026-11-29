@@ -16,3 +16,13 @@ async function ensureGroupSession() {
   const { error } = await groupsClient().auth.signInAnonymously();
   if (error) throw error;
 }
+
+export async function createGroup(name: string, displayName: string): Promise<string> {
+  await ensureGroupSession();
+  const { data, error } = await groupsClient().rpc('create_reel_group', {
+    p_name: name.trim(),
+    p_display_name: displayName.trim(),
+  });
+  if (error) throw error;
+  return data;
+}
