@@ -15,6 +15,31 @@ class ReelCountStoreTest {
     private var now = Instant.parse("2026-01-01T00:00:00Z").toEpochMilli()
 
     @Test
+    fun recordsLocalHoursAlongsideExistingDailyTotals() {
+        zone = TimeZone.getTimeZone("America/Los_Angeles")
+        val store = storeWith(mutableMapOf("reel_count_2025-12-31" to 4))
+        assertEquals(null, store.getPersonalStats().historyDays.first().hours)
+
+        now = Instant.parse("2026-01-01T07:59:00Z").toEpochMilli()
+        store.incrementTodayCount()
+        now = Instant.parse("2026-01-01T08:00:00Z").toEpochMilli()
+        store.incrementTodayCount()
+
+        val history = store.getPersonalStats().historyDays
+        assertEquals(14, history.size)
+        assertEquals(1, history[0].hours?.get(0))
+        assertEquals(5, history[1].count)
+        assertEquals(1, history[1].hours?.sum())
+        assertEquals(1, history[1].hours?.get(23))
+
+        store.resetTodayCount()
+        val reset = store.getPersonalStats().historyDays
+        assertEquals(0, reset[0].count)
+        assertEquals(null, reset[0].hours)
+        assertEquals(1, reset[1].hours?.get(23))
+    }
+
+    @Test
     fun migratesTheUndatedCountOnceAndKeepsTheOriginalValue() {
         val values = mutableMapOf("today_count" to 14)
         val store = storeWith(values)
