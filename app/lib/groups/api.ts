@@ -55,3 +55,8 @@ export async function readBoard(groupId: string, date: string): Promise<GroupMem
   if (error) throw error;
   return data ?? [];
 }
+
+export async function leaveGroup(groupId: string) {
+  const { error } = await groupsClient().rpc('leave_reel_group', { p_group_id: groupId });
+  if (error) throw error;
+}
