@@ -81,4 +81,26 @@ begin
 end;
 $$;
 
+do $$
+declare
+  target_id uuid := current_setting('doomscroll.test_group_id')::uuid;
+  private_id uuid := public.create_reel_group('SQL Other Group', 'Sam');
+  day date := (now() at time zone 'UTC')::date;
+begin
+  perform public.sync_reel_group_total(day + 1, 3);
+  assert (select reel_count from public.read_reel_group_board(private_id, day + 1)) = 3,
+    'Sync missed a current membership';
+  assert (select reel_count from public.read_reel_group_board(private_id, day)) is null,
+    'Sync leaked a count into another date';
+  assert (select reel_count from public.read_reel_group_board(target_id, day) where display_name = 'Sam') = 7,
+    'Tomorrow’s total changed the previous day';
+  begin
+    perform public.sync_reel_group_total(day + 2, 3);
+    raise exception 'Sync accepted a date outside the supported offset';
+  exception when invalid_parameter_value then
+    null;
+  end;
+end;
+$$;
+
 rollback;
