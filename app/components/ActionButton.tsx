@@ -1,0 +1,45 @@
+import { Pressable, StyleSheet, Text } from 'react-native';
+
+import { useColorScheme } from '@/components/useColorScheme';
+import Colors from '@/constants/Colors';
+
+export function ActionButton({ title, onPress, disabled, primary, quiet, dark }: {
+  title: string;
+  onPress: () => void;
+  disabled?: boolean;
+  primary?: boolean;
+  quiet?: boolean;
+  dark?: boolean;
+}) {
+  const scheme = useColorScheme();
+  const colors = Colors[dark ? 'dark' : scheme];
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.button,
+        {
+          backgroundColor: primary ? colors.accent : 'transparent',
+          borderColor: quiet ? 'transparent' : primary ? colors.accent : colors.border,
+          opacity: disabled ? 0.55 : pressed ? 0.76 : 1,
+        },
+      ]}>
+      <Text style={[styles.label, { color: primary ? colors.actionText : colors.text }]}>{title}</Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  button: {
+    minHeight: 48,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderRadius: 14,
+  },
+  label: { fontSize: 16, fontWeight: '700', textAlign: 'center' },
+});
