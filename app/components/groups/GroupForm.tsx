@@ -1,0 +1,68 @@
+import { useState } from 'react';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
+
+import { useColorScheme } from '@/components/useColorScheme';
+import Colors from '@/constants/Colors';
+import { DISPLAY_NAME_LIMIT, GROUP_NAME_LIMIT, isValidInviteCode, isValidName } from '@/lib/groups/model';
+
+import { GroupButton, GroupMessage } from './GroupControls';
+
+export type GroupFormMode = 'create' | 'join';
+
+export function GroupForm({ mode, onSubmit, onCancel, busy, error }: {
+  mode: GroupFormMode;
+  onSubmit: (value: string, displayName: string) => void;
+  onCancel: () => void;
+  busy: boolean;
+  error: string | null;
+}) {
+  const colors = Colors[useColorScheme()];
+  const [displayName, setDisplayName] = useState('');
+  const [groupValue, setGroupValue] = useState('');
+  const creating = mode === 'create';
+  const label = creating ? 'Group name' : 'Invite code';
+  const valid = isValidName(displayName, DISPLAY_NAME_LIMIT) &&
+    (creating ? isValidName(groupValue, GROUP_NAME_LIMIT) : isValidInviteCode(groupValue));
+  const fieldStyle = [styles.field, { color: colors.text, borderColor: colors.border }];
+
+  return (
+    <View style={[styles.form, { borderColor: colors.border }]}>
+      <Text style={[styles.label, { color: colors.text }]}>Your display name</Text>
+      <TextInput
+        accessibilityLabel="Your display name"
+        style={fieldStyle}
+        value={displayName}
+        onChangeText={setDisplayName}
+        autoCapitalize="words"
+        editable={!busy}
+      />
+      <Text style={[styles.label, { color: colors.text }]}>{label}</Text>
+      <TextInput
+        accessibilityLabel={label}
+        style={fieldStyle}
+        value={groupValue}
+        onChangeText={setGroupValue}
+        autoCapitalize={creating ? 'sentences' : 'none'}
+        autoCorrect={creating}
+        editable={!busy}
+      />
+      <GroupMessage>
+        Joining shares your display name and today’s total from Android with members of this group. You can leave at any time.
+      </GroupMessage>
+      {error && <GroupMessage announce>{error}</GroupMessage>}
+      <View style={styles.actions}>
+        <GroupButton title={creating ? 'Create group' : 'Join group'} primary disabled={!valid || busy}
+          onPress={() => onSubmit(groupValue, displayName)} />
+        <GroupButton title="Cancel" disabled={busy} onPress={onCancel} />
+      </View>
+      {busy && <GroupMessage announce>{creating ? 'Creating group…' : 'Joining group…'}</GroupMessage>}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  form: { gap: 10, padding: 16, borderWidth: 1, borderRadius: 12 },
+  label: { fontSize: 14, fontWeight: '600' },
+  field: { minHeight: 48, fontSize: 16, borderWidth: 1, borderRadius: 8, padding: 10 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+});
