@@ -60,3 +60,11 @@ export async function leaveGroup(groupId: string) {
   const { error } = await groupsClient().rpc('leave_reel_group', { p_group_id: groupId });
   if (error) throw error;
 }
+
+export async function writeDailyTotal(date: string, count: number) {
+  const { error } = await groupsClient().rpc('sync_reel_group_total', {
+    p_date: date,
+    p_reel_count: count,
+  });
+  if (error) throw error;
+}
