@@ -38,3 +38,33 @@ create table public.reel_group_daily_totals (
 
 alter table public.reel_group_daily_totals enable row level security;
 revoke all on table public.reel_group_daily_totals from public, anon, authenticated;
+
+create function public.create_reel_group(p_name text, p_display_name text)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  caller uuid := auth.uid();
+  new_group_id uuid;
+begin
+  if caller is null then
+    raise exception 'Sign in to create a group' using errcode = '42501';
+  end if;
+
+  insert into public.reel_groups (created_by, name)
+    values (caller, btrim(p_name))
+    on conflict (created_by, lower(name)) do update set name = reel_groups.name
+    returning id into new_group_id;
+
+  insert into public.reel_group_members (group_id, user_id, display_name)
+    values (new_group_id, caller, btrim(p_display_name))
+    on conflict (group_id, user_id) do nothing;
+
+  return new_group_id;
+end;
+$$;
+
+revoke all on function public.create_reel_group(text, text) from public, anon, authenticated;
+grant execute on function public.create_reel_group(text, text) to authenticated;
