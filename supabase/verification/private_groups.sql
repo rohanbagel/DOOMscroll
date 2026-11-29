@@ -40,4 +40,27 @@ begin
 end;
 $$;
 
+select set_config('request.jwt.claim.sub', '9aecb961-578c-4478-a582-196ab33610f6', true);
+
+do $$
+declare
+  target_id uuid := current_setting('doomscroll.test_group_id')::uuid;
+  code text := current_setting('doomscroll.test_group_code');
+begin
+  assert not exists (select 1 from public.list_reel_groups()), 'Group leaked to outsider';
+  begin
+    perform public.read_reel_group_board(target_id, current_date);
+    raise exception 'Outsider could read member rankings';
+  exception when insufficient_privilege then
+    null;
+  end;
+
+  assert public.join_reel_group('not a real code', 'Sam') is null, 'An invalid invite joined a group';
+  assert public.join_reel_group('  ' || upper(code) || '  ', 'Sam') = target_id, 'Valid invite failed';
+  assert public.join_reel_group(code, 'Different name') = target_id, 'Retry failed';
+  assert (select count(*) from public.read_reel_group_board(target_id, current_date)) = 2,
+    'Expected exactly two members';
+end;
+$$;
+
 rollback;
