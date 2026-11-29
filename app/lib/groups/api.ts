@@ -1,5 +1,5 @@
 import { supabase } from '../supabase';
-import { normalizeInviteCode } from './model';
+import { normalizeInviteCode, type ReelGroup } from './model';
 
 function groupsClient() {
   if (!supabase) throw new Error('Groups are not configured for this build.');
@@ -38,4 +38,11 @@ export async function joinGroup(code: string, displayName: string): Promise<stri
   if (error) throw error;
   if (!data) throw new Error('That invite code does not match a group.');
   return data;
+}
+
+export async function listGroups(): Promise<ReelGroup[]> {
+  if (!(await getGroupSession())) return [];
+  const { data, error } = await groupsClient().rpc('list_reel_groups');
+  if (error) throw error;
+  return data ?? [];
 }
