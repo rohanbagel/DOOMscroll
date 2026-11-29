@@ -7,7 +7,7 @@
 
 DOOMscroll tracks full-screen Instagram Reels on Android. In the **Tracker** tab, **Reels today** and **Previous 6 days** cover seven local calendar dates. If an older build stored a count with no date, the app preserves it as **Undated reels**.
 
-Personal tracking works offline and stores daily totals on the device. It needs no DOOMscroll account, group code, or Supabase setup. Private groups and shared leaderboards are planned for a later phase.
+Personal tracking works offline and stores daily totals on the device. It needs no DOOMscroll account, group code, or Supabase setup. The Groups tab optionally shares daily totals with people you invite.
 
 The Android accessibility service uses window, view, and pager position metadata to recognize an active Reels viewer. It counts a visit after two seconds when it can confirm the page stayed visible. During that interval, Android window-change notifications can cancel the count. The service reads view trees only for Instagram and does not read captions, usernames, comments, or messages. Snapshots without enough position evidence are skipped. Instagram compatibility still needs validation on a physical device.
 
@@ -56,15 +56,16 @@ Expo prebuild registers the Android accessibility service and its XML metadata t
 
 ---
 
-## 6. Optional Supabase setup for future private groups
+## 6. Enable private groups
 
-Skip this section for personal tracking. The following setup prepares the backend for future private group development.
+Skip this section if you only want personal tracking.
 
-1. Create a free project in the [Supabase dashboard](https://supabase.com/dashboard).
-2. Apply the [leaderboard migration](supabase/migrations/20261125000000_create_leaderboard.sql) in the project's SQL Editor. It creates the table and reserves access for the server role. App access policies belong with leaderboard authentication and group membership.
-3. Copy [app/.env.example](app/.env.example) to `app/.env.local` and fill in the project URL and publishable key from the dashboard. Expo bundles `EXPO_PUBLIC_` values into the app, so use the publishable key here.
+1. Create or open a DOOMscroll project in the [Supabase dashboard](https://supabase.com/dashboard).
+2. Enable **Allow anonymous sign-ins** in the project's Authentication settings.
+3. Apply the [private groups migration](supabase/migrations/20261129000000_create_private_groups.sql) using the SQL Editor or your linked Supabase CLI migration workflow. The original leaderboard migration remains in the migration history.
+4. Copy [app/.env.example](app/.env.example) to `app/.env.local`. Set the project URL and publishable key from Supabase, then restart Expo to load those values. Use the publishable key because Expo bundles `EXPO_PUBLIC_` values with the app.
 
-The [Supabase client](app/lib/supabase.ts) initializes when both values are set. Local Android setup can proceed before a hosted project is connected.
+Open **Groups**, choose **Create group** or **Join with code**, and enter a display name. Group members see that name and daily Reel totals from Android for the displayed date. The leaderboard uses the phone's local calendar date. Group membership is tied to the app session. If that session is lost, use the invite code to rejoin.
 
 ---
 
