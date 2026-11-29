@@ -45,13 +45,17 @@ export default function GroupsScreen() {
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled">
       {!supabase ? (
-        <GroupMessage>Private groups are unavailable in this build. You can still use the Tracker.</GroupMessage>
+        <View style={[styles.empty, { backgroundColor: colors.accentSurface }]}>
+          <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>Groups unavailable</Text>
+          <GroupMessage>Private groups are unavailable in this build. You can still see your own counts on Today.</GroupMessage>
+        </View>
       ) : (
         <>
-          {!selected && (
-            <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>
-              Private groups
-            </Text>
+          {!selected && !form && !loading && !error && (
+            <View style={[styles.empty, { backgroundColor: colors.accentSurface }]}>
+              <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>Scroll less together</Text>
+              <GroupMessage>Create a private group or use an invite code to compare daily Reel counts with friends.</GroupMessage>
+            </View>
           )}
           {Platform.OS !== 'android' && <GroupMessage>Reel totals sync from Android devices.</GroupMessage>}
           <GroupPicker groups={groups} selectedId={selected?.id} disabled={busy}
@@ -93,7 +97,8 @@ const styles = StyleSheet.create({
     paddingVertical: 24,
     gap: 18,
   },
-  title: { fontSize: 28, fontWeight: '700' },
+  empty: { padding: 20, borderRadius: 20, gap: 8 },
+  title: { fontSize: 28, fontWeight: '800', letterSpacing: -0.5 },
   status: { alignItems: 'flex-start', gap: 8 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 });
