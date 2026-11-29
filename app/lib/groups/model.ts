@@ -26,3 +26,9 @@ export function normalizeInviteCode(code: string) {
 export function isValidInviteCode(code: string) {
   return /^[0-9a-f]{16}$/.test(normalizeInviteCode(code));
 }
+
+export function localCalendarDate(now = new Date()) {
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${now.getFullYear()}-${month}-${day}`;
+}
