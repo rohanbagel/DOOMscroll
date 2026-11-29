@@ -34,6 +34,11 @@ export function useGroups(configured: boolean) {
     if (configured) void refresh();
   }, [configured, refresh]));
 
+  function forgetGroup(id: string) {
+    setGroups((current) => current.filter((group) => group.id !== id));
+    selectGroup((current) => current === id ? null : current);
+  }
+
   const selected = groups.find((group) => group.id === selectedId);
-  return { groups, selected, selectGroup, loading, error, refresh };
+  return { groups, selected, selectGroup, forgetGroup, loading, error, refresh };
 }

@@ -14,7 +14,7 @@ import { supabase } from '@/lib/supabase';
 
 export default function GroupsScreen() {
   const colors = Colors[useColorScheme()];
-  const { groups, selected, selectGroup, loading, error, refresh } = useGroups(!!supabase);
+  const { groups, selected, selectGroup, forgetGroup, loading, error, refresh } = useGroups(!!supabase);
   const [form, setForm] = useState<GroupFormMode | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -56,7 +56,12 @@ export default function GroupsScreen() {
           {Platform.OS !== 'android' && <GroupMessage>Reel totals sync from Android devices.</GroupMessage>}
           <GroupPicker groups={groups} selectedId={selected?.id} disabled={busy}
             onSelect={(id) => { openForm(null); selectGroup(id); }} />
-          {!form && selected && <GroupDetail key={selected.id} group={selected} onLeave={() => void refresh()} />}
+          {!form && selected && (
+            <GroupDetail key={selected.id} group={selected} onLeave={() => {
+              forgetGroup(selected.id);
+              void refresh();
+            }} />
+          )}
           {error && (
             <View style={styles.status}>
               <GroupMessage announce>{error}</GroupMessage>
