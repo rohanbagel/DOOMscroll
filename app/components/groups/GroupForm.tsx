@@ -36,7 +36,7 @@ export function GroupForm({ mode, onSubmit, onCancel, busy, error }: {
         autoCapitalize="words"
         editable={!busy}
       />
-      {displayName.length > 0 && !isValidName(displayName, DISPLAY_NAME_LIMIT) && (
+      {displayName.trim().length > 0 && !isValidName(displayName, DISPLAY_NAME_LIMIT) && (
         <GroupMessage>Use 1–{DISPLAY_NAME_LIMIT} characters for your display name.</GroupMessage>
       )}
       <Text style={[styles.label, { color: colors.text }]}>{label}</Text>
@@ -49,7 +49,7 @@ export function GroupForm({ mode, onSubmit, onCancel, busy, error }: {
         autoCorrect={creating}
         editable={!busy}
       />
-      {groupValue.trim() && (creating ? !isValidName(groupValue, GROUP_NAME_LIMIT) : !isValidInviteCode(groupValue)) && (
+      {groupValue.trim().length > 0 && (creating ? !isValidName(groupValue, GROUP_NAME_LIMIT) : !isValidInviteCode(groupValue)) && (
         <GroupMessage>{creating
           ? `Use 1–${GROUP_NAME_LIMIT} characters for the group name.`
           : `Enter the ${INVITE_CODE_LENGTH}-character invite code.`}</GroupMessage>
