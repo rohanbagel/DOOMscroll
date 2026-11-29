@@ -108,7 +108,9 @@ Record the phone model, Android version, and Instagram version with the test res
 4. Turn the accessibility service off, return to DOOMscroll, and verify **Tracking is off**. Watch a Reel and check that the saved total stays the same.
 5. Open DOOMscroll with the device offline and verify that the existing Today and history totals are available. On an upgrade from a build with a saved undated count, check that it appears separately as **Undated reels**.
 
-## 9. Verify private groups
+---
+
+## 10. Verify private groups
 
 1. With both Android builds connected to the same test backend, create a group on the first device and join it with the invite code on the second.
 2. Refresh each board. Confirm both names appear and the fewest Reels rank first. Members without a total for the displayed date appear as **Waiting for sync**.
