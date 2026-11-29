@@ -37,7 +37,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:groups": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test tests/groups.test.mjs"
   },
   "private": true
 }
