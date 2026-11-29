@@ -1,17 +1,19 @@
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import {
   AppState,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
 
+import { ActionButton } from '@/components/ActionButton';
+import { ReelHistory } from '@/components/ReelHistory';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
+import { formatReelDate } from '@/lib/reelHistory';
 import ReelTracker, { type PersonalStats } from '@/modules/reel-tracker';
 
 type TrackerReading = {
@@ -19,21 +21,9 @@ type TrackerReading = {
   enabled: boolean | null;
 };
 
-const reelDateFormat = new Intl.DateTimeFormat(undefined, {
-  weekday: 'short',
-  month: 'short',
-  day: 'numeric',
-  timeZone: 'UTC',
-});
-
-function formatReelDate(date: string) {
-  return reelDateFormat.format(new Date(`${date}T00:00:00Z`));
-}
-
 export default function TrackerScreen() {
   const colors = Colors[useColorScheme()];
   const [reading, setReading] = useState<TrackerReading | null>(null);
-  const [settingsFailed, setSettingsFailed] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -63,7 +53,6 @@ export default function TrackerScreen() {
           enabled = null;
         }
         setReading({ stats, enabled });
-        if (enabled) setSettingsFailed(false);
       };
 
       if (AppState.currentState !== 'background' && AppState.currentState !== 'inactive') {
@@ -82,15 +71,6 @@ export default function TrackerScreen() {
       };
     }, [])
   );
-
-  function openSettings() {
-    try {
-      ReelTracker?.openAccessibilitySettings();
-      setSettingsFailed(false);
-    } catch {
-      setSettingsFailed(true);
-    }
-  }
 
   let status = 'Checking tracking…';
   let detail = '';
@@ -111,6 +91,7 @@ export default function TrackerScreen() {
   }
 
   const [today, ...history] = reading?.stats?.days ?? [];
+  const showTodayCount = today && (reading?.enabled === true || today.count > 0);
   const legacyCount = reading?.stats?.legacyCount ?? 0;
 
   return (
@@ -129,9 +110,9 @@ export default function TrackerScreen() {
           ) : null}
         </View>
         <Text
-          accessibilityLabel={today ? undefined : 'Reel count unavailable'}
+          accessibilityLabel={showTodayCount ? undefined : 'Reel count unavailable'}
           style={[styles.count, { color: colors.accent }]}>
-          {today ? today.count.toLocaleString() : '—'}
+          {showTodayCount ? today.count.toLocaleString() : '—'}
         </Text>
         {reading?.stats === null ? (
           <Text style={[styles.body, { color: colors.secondaryText }]}>
@@ -147,29 +128,16 @@ export default function TrackerScreen() {
           </Text>
           {detail ? <Text style={[styles.body, { color: colors.secondaryText }]}>{detail}</Text> : null}
         </View>
-        {ReelTracker ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={openSettings}
-            style={({ pressed }) => [
-              styles.button,
-              { backgroundColor: pressed ? colors.accentSurface : colors.accent },
-            ]}>
-            {({ pressed }) => (
-              <Text style={[styles.buttonLabel, { color: pressed ? colors.accent : colors.actionText }]}>
-                Open accessibility settings
-              </Text>
-            )}
-          </Pressable>
-        ) : null}
-        {settingsFailed ? (
-          <Text accessibilityLiveRegion="polite" style={[styles.body, { color: colors.secondaryText }]}>
-            Could not open Android accessibility settings.
-          </Text>
-        ) : null}
+        {ReelTracker && reading && reading.enabled !== true && (
+          <View style={styles.action}>
+            <ActionButton title="Set up tracking" primary onPress={() => router.push('/tracking-setup')} />
+          </View>
+        )}
       </View>
 
-      {history.length > 0 ? (
+      {reading?.stats?.historyDays ? (
+        <ReelHistory days={reading.stats.historyDays} />
+      ) : history.length > 0 ? (
         <View>
           <Text accessibilityRole="header" style={[styles.historyTitle, { color: colors.text }]}>
             Previous 6 days
@@ -201,11 +169,6 @@ export default function TrackerScreen() {
         </View>
       ) : null}
 
-      {ReelTracker ? (
-        <Text style={[styles.body, { color: colors.secondaryText }]}>
-          Your reel counts stay on this device.
-        </Text>
-      ) : null}
     </ScrollView>
   );
 }
@@ -221,8 +184,8 @@ const styles = StyleSheet.create({
     gap: 24,
   },
   countSection: {
-    borderRadius: 14,
-    padding: 20,
+    borderRadius: 24,
+    padding: 24,
     gap: 2,
   },
   splitRow: {
@@ -237,8 +200,8 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   count: {
-    fontSize: 68,
-    fontWeight: '700',
+    fontSize: 76,
+    fontWeight: '800',
     fontVariant: ['tabular-nums'],
   },
   statusSection: {
@@ -255,19 +218,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 22,
   },
-  button: {
-    alignSelf: 'flex-start',
-    justifyContent: 'center',
-    minHeight: 48,
-    maxWidth: '100%',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: 10,
-  },
-  buttonLabel: {
-    fontSize: 16,
-    fontWeight: '600',
-  },
+  action: { alignSelf: 'flex-start' },
   historyTitle: {
     fontSize: 18,
     fontWeight: '700',
