@@ -1,21 +1,80 @@
-import { ScrollView, StyleSheet, Text } from 'react-native';
+import { useState } from 'react';
+import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { GroupButton, GroupMessage } from '@/components/groups/GroupControls';
+import { GroupDetail } from '@/components/groups/GroupDetail';
+import { GroupForm, type GroupFormMode } from '@/components/groups/GroupForm';
+import { GroupPicker } from '@/components/groups/GroupPicker';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
+import { createGroup, joinGroup } from '@/lib/groups/api';
+import { groupError } from '@/lib/groups/errors';
+import { useGroups } from '@/lib/groups/useGroups';
+import { supabase } from '@/lib/supabase';
 
-export default function LeaderboardScreen() {
+export default function GroupsScreen() {
   const colors = Colors[useColorScheme()];
+  const { groups, selected, selectGroup, loading, error, refresh } = useGroups(!!supabase);
+  const [form, setForm] = useState<GroupFormMode | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  function openForm(mode: GroupFormMode | null) {
+    setFormError(null);
+    setForm(mode);
+  }
+
+  async function submit(value: string, displayName: string) {
+    if (!form || busy) return;
+    setBusy(true);
+    setFormError(null);
+    try {
+      const id = form === 'create' ? await createGroup(value, displayName) : await joinGroup(value, displayName);
+      setForm(null);
+      await refresh(id);
+    } catch (failure) {
+      setFormError(groupError(failure, 'Could not ' + form + ' the group. Check your connection and try again.'));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <ScrollView
       style={{ backgroundColor: colors.background }}
-      contentContainerStyle={styles.content}>
-      <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>
-        Private groups
-      </Text>
-      <Text style={[styles.body, { color: colors.secondaryText }]}>
-        A future update will let you compare reel counts with friends in a private group.
-      </Text>
+      contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled">
+      {!supabase ? (
+        <GroupMessage>Private groups are unavailable in this build. You can still use the Tracker.</GroupMessage>
+      ) : (
+        <>
+          {!selected && (
+            <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>
+              Private groups
+            </Text>
+          )}
+          {Platform.OS !== 'android' && <GroupMessage>Reel totals sync from Android devices.</GroupMessage>}
+          <GroupPicker groups={groups} selectedId={selected?.id} disabled={busy}
+            onSelect={(id) => { openForm(null); selectGroup(id); }} />
+          {!form && selected && <GroupDetail key={selected.id} group={selected} />}
+          {error && (
+            <View style={styles.status}>
+              <GroupMessage announce>{error}</GroupMessage>
+              <GroupButton title="Retry loading groups" disabled={loading || busy} onPress={() => void refresh()} />
+            </View>
+          )}
+          {loading && !selected && <GroupMessage announce>Loading groups…</GroupMessage>}
+          {form ? (
+            <GroupForm key={form} mode={form} onSubmit={(value, name) => void submit(value, name)}
+              onCancel={() => openForm(null)} busy={busy} error={formError} />
+          ) : (
+            <View style={styles.actions}>
+              <GroupButton title="Create group" primary={!selected} onPress={() => openForm('create')} />
+              <GroupButton title="Join with code" onPress={() => openForm('join')} />
+            </View>
+          )}
+        </>
+      )}
     </ScrollView>
   );
 }
@@ -26,15 +85,10 @@ const styles = StyleSheet.create({
     maxWidth: 560,
     alignSelf: 'center',
     paddingHorizontal: 24,
-    paddingVertical: 40,
-    gap: 8,
+    paddingVertical: 24,
+    gap: 18,
   },
-  title: {
-    fontSize: 28,
-    fontWeight: '700',
-  },
-  body: {
-    fontSize: 16,
-    lineHeight: 24,
-  },
+  title: { fontSize: 28, fontWeight: '700' },
+  status: { alignItems: 'flex-start', gap: 8 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 });
