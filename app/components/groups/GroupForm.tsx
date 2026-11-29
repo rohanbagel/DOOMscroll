@@ -3,7 +3,7 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
-import { DISPLAY_NAME_LIMIT, GROUP_NAME_LIMIT, isValidInviteCode, isValidName } from '@/lib/groups/model';
+import { DISPLAY_NAME_LIMIT, GROUP_NAME_LIMIT, INVITE_CODE_LENGTH, isValidInviteCode, isValidName } from '@/lib/groups/model';
 
 import { GroupButton, GroupMessage } from './GroupControls';
 
@@ -36,6 +36,9 @@ export function GroupForm({ mode, onSubmit, onCancel, busy, error }: {
         autoCapitalize="words"
         editable={!busy}
       />
+      {displayName.length > 0 && !isValidName(displayName, DISPLAY_NAME_LIMIT) && (
+        <GroupMessage>Use 1–{DISPLAY_NAME_LIMIT} characters for your display name.</GroupMessage>
+      )}
       <Text style={[styles.label, { color: colors.text }]}>{label}</Text>
       <TextInput
         accessibilityLabel={label}
@@ -46,8 +49,13 @@ export function GroupForm({ mode, onSubmit, onCancel, busy, error }: {
         autoCorrect={creating}
         editable={!busy}
       />
+      {groupValue.trim() && (creating ? !isValidName(groupValue, GROUP_NAME_LIMIT) : !isValidInviteCode(groupValue)) && (
+        <GroupMessage>{creating
+          ? `Use 1–${GROUP_NAME_LIMIT} characters for the group name.`
+          : `Enter the ${INVITE_CODE_LENGTH}-character invite code.`}</GroupMessage>
+      )}
       <GroupMessage>
-        Joining shares your display name and today’s total from Android with members of this group. You can leave at any time.
+        Creating or joining shares your display name and today’s total from Android with members of this group. You can leave at any time.
       </GroupMessage>
       {error && <GroupMessage announce>{error}</GroupMessage>}
       <View style={styles.actions}>
