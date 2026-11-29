@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
+import { leaveGroup } from '@/lib/groups/api';
 import type { ReelGroup } from '@/lib/groups/model';
 import { useGroupBoard } from '@/lib/groups/useGroupBoard';
 
@@ -11,9 +13,27 @@ import { GroupRanking } from './GroupRanking';
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' });
 
-export function GroupDetail({ group }: { group: ReelGroup }) {
+export function GroupDetail({ group, onLeave }: { group: ReelGroup; onLeave: () => void }) {
   const colors = Colors[useColorScheme()];
   const { scores, date, loading, error, syncFailed, refresh } = useGroupBoard(group.id);
+
+  const [confirmLeave, setConfirmLeave] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const [leaveError, setLeaveError] = useState(false);
+
+  async function leave() {
+    if (leaving) return;
+    setLeaving(true);
+    setLeaveError(false);
+    try {
+      await leaveGroup(group.id);
+      onLeave();
+    } catch {
+      setLeaveError(true);
+    } finally {
+      setLeaving(false);
+    }
+  }
 
   return (
     <View style={styles.detail}>
@@ -31,6 +51,20 @@ export function GroupDetail({ group }: { group: ReelGroup }) {
           <GroupButton title="Refresh rankings" disabled={loading} onPress={() => void refresh()} />
         </View>
       </View>
+      {confirmLeave ? (
+        <View style={styles.board}>
+          <GroupMessage>Leaving removes your shared totals from this group.</GroupMessage>
+          {leaveError && <GroupMessage announce>Could not leave the group. Check your connection and retry.</GroupMessage>}
+          <View style={styles.leaveActions}>
+            <GroupButton title="Confirm leave" onPress={() => void leave()} disabled={leaving} />
+            <GroupButton title="Stay in group" onPress={() => setConfirmLeave(false)} disabled={leaving} />
+          </View>
+        </View>
+      ) : (
+        <View style={styles.actions}>
+          <GroupButton title="Leave group" onPress={() => setConfirmLeave(true)} />
+        </View>
+      )}
     </View>
   );
 }
@@ -41,4 +75,5 @@ const styles = StyleSheet.create({
   heading: { fontSize: 20, fontWeight: '700' },
   board: { gap: 8 },
   actions: { alignItems: 'flex-start' },
+  leaveActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 });

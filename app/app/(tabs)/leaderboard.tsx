@@ -56,7 +56,7 @@ export default function GroupsScreen() {
           {Platform.OS !== 'android' && <GroupMessage>Reel totals sync from Android devices.</GroupMessage>}
           <GroupPicker groups={groups} selectedId={selected?.id} disabled={busy}
             onSelect={(id) => { openForm(null); selectGroup(id); }} />
-          {!form && selected && <GroupDetail key={selected.id} group={selected} />}
+          {!form && selected && <GroupDetail key={selected.id} group={selected} onLeave={() => void refresh()} />}
           {error && (
             <View style={styles.status}>
               <GroupMessage announce>{error}</GroupMessage>
