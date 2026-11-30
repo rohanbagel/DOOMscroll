@@ -1,8 +1,10 @@
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { AppState, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AppState, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { DoomSpot, useDoomStackBack } from '@/components/DoomMotion';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
 import { formatReelDate, formatReelHour, formatReelTotal } from '@/lib/reelHistory';
@@ -15,6 +17,7 @@ function hourRange(hour: number) {
 export default function ActivityScreen() {
   const { date } = useLocalSearchParams<{ date?: string }>();
   const colors = Colors[useColorScheme()];
+  useDoomStackBack();
   const [day, setDay] = useState<ReelDay | null>();
 
   useFocusEffect(useCallback(() => {
@@ -46,8 +49,8 @@ export default function ActivityScreen() {
         {currentDay ? (
           <>
             <Text accessibilityRole="header" style={[styles.date, { color: colors.text }]}>{formatReelDate(currentDay.date)}</Text>
-            <View style={[styles.panel, { backgroundColor: colors.accentSurface }]}>
-              <Text style={[styles.total, { color: colors.accent }]}>{formatReelTotal(currentDay.count)}</Text>
+            <View style={[styles.panel, { borderColor: colors.border }]}>
+              <Text style={[styles.total, { color: colors.text }]}>{formatReelTotal(currentDay.count)}</Text>
               {busiest.length > 0 && peak > 0 && (
                 <Text style={[styles.body, { color: colors.text }]}>
                   {busiest.length === 1
@@ -58,7 +61,8 @@ export default function ActivityScreen() {
             </View>
             {hours && peak > 0 ? (
               <>
-                <View accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                <Animated.View entering={FadeIn.duration(260)}
+                  accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
                   <View style={[styles.graph, { borderColor: colors.border }]}>
                     {hours.map((count, hour) => (
                       <View key={hour} style={styles.column}>
@@ -74,6 +78,15 @@ export default function ActivityScreen() {
                       <Text key={hour} style={[styles.tick, { color: colors.secondaryText }]}>{formatReelHour(hour)}</Text>
                     ))}
                   </View>
+                </Animated.View>
+                <View style={[styles.peak, { borderColor: colors.border }]}>
+                  <View style={styles.peakCopy}>
+                    <Text style={[styles.peakTime, { color: colors.text }]}>
+                      {busiest.length === 1 ? formatReelHour(busiest[0]) : 'Peak activity'}
+                    </Text>
+                    <Text style={[styles.body, { color: colors.secondaryText }]}>{formatReelTotal(peak)}</Text>
+                  </View>
+                  <DoomSpot name="/activity" pose="chart" width={140} />
                 </View>
                 {recorded < currentDay.count && (
                   <Text style={[styles.body, { color: colors.secondaryText }]}>
@@ -92,17 +105,23 @@ export default function ActivityScreen() {
                 </View>
               </>
             ) : (
-              <Text style={[styles.body, { color: colors.secondaryText }]}>
-                {currentDay.count === 0
-                  ? 'No Reels were recorded for this day.'
-                  : 'Hourly activity is available for Reels counted after hourly tracking was added.'}
-              </Text>
+              <>
+                <Text style={[styles.body, { color: colors.secondaryText }]}>
+                  {currentDay.count === 0
+                    ? 'No Reels were recorded for this day.'
+                    : 'Hourly activity is available for Reels counted after hourly tracking was added.'}
+                </Text>
+                <DoomSpot name="/activity" style={styles.doom} />
+              </>
             )}
           </>
         ) : (
-          <Text accessibilityLiveRegion="polite" style={[styles.body, { color: colors.secondaryText }]}>
-            {day === undefined ? 'Loading activity…' : 'Activity is unavailable for this day.'}
-          </Text>
+          <>
+            <Text accessibilityLiveRegion="polite" style={[styles.body, { color: colors.secondaryText }]}>
+              {day === undefined ? 'Loading activity…' : 'Activity is unavailable for this day.'}
+            </Text>
+            <DoomSpot name="/activity" style={styles.doom} />
+          </>
         )}
       </ScrollView>
     </SafeAreaView>
@@ -112,8 +131,12 @@ export default function ActivityScreen() {
 const styles = StyleSheet.create({
   content: { width: '100%', maxWidth: 560, alignSelf: 'center', padding: 24, gap: 20 },
   date: { fontSize: 30, fontWeight: '800', letterSpacing: -0.6 },
-  panel: { borderRadius: 18, padding: 18, gap: 4 },
-  total: { fontSize: 40, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  panel: { borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: 14, gap: 4 },
+  total: { fontSize: 37, fontFamily: Platform.OS === 'ios' ? 'Georgia' : 'serif', fontVariant: ['tabular-nums'] },
+  peak: { flexDirection: 'row', alignItems: 'center', gap: 8, borderTopWidth: StyleSheet.hairlineWidth },
+  peakCopy: { flex: 1, gap: 3 },
+  peakTime: { fontSize: 29, fontFamily: Platform.OS === 'ios' ? 'Georgia' : 'serif' },
+  doom: { alignSelf: 'flex-end' },
   body: { fontSize: 16, lineHeight: 23 },
   graph: { height: 128, flexDirection: 'row', gap: 3, borderBottomWidth: StyleSheet.hairlineWidth },
   column: { flex: 1, justifyContent: 'flex-end' },
