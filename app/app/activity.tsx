@@ -1,6 +1,6 @@
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { AppState, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AppState, Platform, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -18,6 +18,8 @@ function hourRange(hour: number) {
 export default function ActivityScreen() {
   const { date } = useLocalSearchParams<{ date?: string }>();
   const colors = Colors[useColorScheme()];
+  const { width, fontScale } = useWindowDimensions();
+  const ticks = width < 360 || fontScale >= 1.35 ? [0, 12] : [0, 6, 12, 18];
   useDoomStackBack();
   const [day, setDay] = useState<ReelDay | null>();
 
@@ -77,8 +79,8 @@ export default function ActivityScreen() {
                     ))}
                   </View>
                   <View style={styles.axis}>
-                    {[0, 6, 12, 18].map((hour) => (
-                      <Text key={hour} style={[styles.tick, { color: colors.secondaryText }]}>{formatReelHour(hour)}</Text>
+                    {ticks.map((hour) => (
+                      <Text key={hour} style={[styles.tick, { width: `${100 / ticks.length}%`, color: colors.secondaryText }]}>{formatReelHour(hour)}</Text>
                     ))}
                   </View>
                 </Animated.View>
@@ -145,7 +147,7 @@ const styles = StyleSheet.create({
   column: { flex: 1, justifyContent: 'flex-end' },
   bar: { width: '100%', borderTopLeftRadius: 3, borderTopRightRadius: 3 },
   axis: { flexDirection: 'row', marginTop: 6 },
-  tick: { width: '25%', fontSize: 12 },
+  tick: { fontSize: 12 },
   heading: { fontSize: 18, fontWeight: '700', marginBottom: 6 },
   row: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 8, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth },
 });
