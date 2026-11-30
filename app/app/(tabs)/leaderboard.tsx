@@ -51,7 +51,8 @@ export default function GroupsScreen() {
     <ScrollView
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={styles.content}
-      keyboardShouldPersistTaps="handled">
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag">
       {!supabase ? (
         <View style={[styles.empty, { backgroundColor: colors.accentSurface, borderColor: colors.border }]}>
           <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>Groups unavailable</Text>
