@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ActionButton } from '@/components/ActionButton';
@@ -15,6 +15,8 @@ import ReelTracker from '@/modules/reel-tracker';
 export default function WelcomeScreen() {
   const { next } = useLocalSearchParams<{ next?: string }>();
   const { finish } = useWelcome();
+  const { width, fontScale } = useWindowDimensions();
+  const mascotWidth = Math.min(205, width * 0.6) / Math.max(1, Math.min(fontScale, 1.5));
   const [setup, setSetup] = useState(false);
   const colors = Colors[useColorScheme()];
   const { run } = useDoomMotion();
@@ -39,7 +41,7 @@ export default function WelcomeScreen() {
             <View style={styles.hero}>
               <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>See how much you scroll.</Text>
               <Text style={[styles.subtitle, { color: colors.secondaryText }]}>Count the Instagram Reels you watch each day.</Text>
-              <DoomSpot name="/welcome" pose="phone" width={205} />
+              <DoomSpot name="/welcome" pose="phone" width={mascotWidth} />
             </View>
             <View style={styles.actions}>
               {ReelTracker && <ActionButton title="Set up tracking" primary
