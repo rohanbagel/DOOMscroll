@@ -3,12 +3,15 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ActionButton } from '@/components/ActionButton';
+import { DoomSpot, useDoomMotion, useDoomStackBack } from '@/components/DoomMotion';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
 import { useTrackingAccess } from '@/lib/useTrackingAccess';
 
 export default function SettingsScreen() {
   const colors = Colors[useColorScheme()];
+  const { run } = useDoomMotion();
+  useDoomStackBack();
   const { available, enabled, status, unavailable, open, openingFailed } = useTrackingAccess();
 
   return (
@@ -21,7 +24,8 @@ export default function SettingsScreen() {
           {available && (enabled ? (
             <ActionButton title="Open Android Accessibility settings" onPress={open} />
           ) : (
-            <ActionButton title="Set up tracking" primary onPress={() => router.push('/tracking-setup')} />
+            <ActionButton title="Set up tracking" primary
+              onPress={() => run(() => router.push('/tracking-setup'), { to: '/tracking-setup' })} />
           ))}
           {openingFailed && (
             <Text accessibilityLiveRegion="polite" style={[styles.body, { color: colors.text }]}>
@@ -38,6 +42,7 @@ export default function SettingsScreen() {
             If you join a private group, members can see your display name and synced daily Reel total. Leaving the group removes your shared totals from it.
           </Text>
         </View>
+        <DoomSpot name="/settings" width={145} style={styles.doom} />
       </ScrollView>
     </SafeAreaView>
   );
@@ -46,7 +51,8 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { width: '100%', maxWidth: 560, alignSelf: 'center', padding: 24, gap: 28 },
-  panel: { padding: 18, borderRadius: 18, gap: 12 },
+  panel: { padding: 18, borderRadius: 8, gap: 12 },
+  doom: { alignSelf: 'flex-end' },
   section: { gap: 10 },
   title: { fontSize: 23, fontWeight: '800' },
   status: { fontSize: 17, fontWeight: '700' },
