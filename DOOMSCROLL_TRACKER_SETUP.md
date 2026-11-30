@@ -13,6 +13,12 @@ The Android accessibility service uses window, view, and pager position metadata
 
 ---
 
+### Check the updated interface
+
+- Install a new Android build to check the possum launcher icon and splash. Reloading JavaScript updates the in-app logo and screens.
+- On first launch, try **Explore first**, then open **Set up tracking** on Today. Open Android Accessibility settings and return to check that the status reflects the current permission.
+- Expand **Previous week**, select a date, then return to Today. Open **Groups** and **Settings**. Repeat with dark mode and larger device text, and confirm Android's reduced-motion setting skips the mascot transitions.
+
 ## 2. Prerequisites
 
 1. **Node.js**: Use an LTS release supported by Expo SDK 58 (`node -v`).
