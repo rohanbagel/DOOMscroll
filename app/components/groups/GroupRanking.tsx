@@ -2,6 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
+import { radius } from '@/constants/Layout';
 import { type GroupMemberScore, rankScores } from '@/lib/groups/model';
 
 export function GroupRanking({ scores }: { scores: GroupMemberScore[] }) {
@@ -15,7 +16,7 @@ export function GroupRanking({ scores }: { scores: GroupMemberScore[] }) {
           ].filter(Boolean).join(', ')}
           style={[styles.row, { borderColor: colors.border }]}>
           {rank !== null && (
-            <Text style={[styles.rank, { color: colors.accent }]}>{rank}</Text>
+            <Text style={[styles.rank, { color: colors.accent, backgroundColor: colors.accentSurface }]}>{rank}</Text>
           )}
           <Text style={[styles.name, { color: colors.text }]}>{display_name}</Text>
           <Text style={[styles.total, { color: colors.secondaryText }]}>
@@ -31,7 +32,7 @@ const styles = StyleSheet.create({
   list: { borderTopWidth: StyleSheet.hairlineWidth },
   row: { paddingVertical: 12, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10,
     borderBottomWidth: StyleSheet.hairlineWidth },
-  rank: { minWidth: 26, fontVariant: ['tabular-nums'], fontSize: 15, fontWeight: '700' },
+  rank: { minWidth: 32, textAlign: 'center', padding: 4, borderRadius: radius.field, fontVariant: ['tabular-nums'], fontSize: 15, fontWeight: '700' },
   name: { flex: 1, minWidth: 85, fontSize: 16, fontWeight: '600' },
   total: { fontVariant: ['tabular-nums'], fontSize: 14, flexShrink: 1 },
 });
