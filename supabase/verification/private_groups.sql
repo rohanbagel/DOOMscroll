@@ -3,10 +3,11 @@
 begin;
 set local plpgsql.check_asserts = on;
 
-insert into auth.users (id) values
-  ('9aecb961-578c-4478-a582-196ab33610f5'),
-  ('9aecb961-578c-4478-a582-196ab33610f6'),
-  ('9aecb961-578c-4478-a582-196ab33610f7');
+insert into auth.users (id, email, email_confirmed_at, is_anonymous) values
+  ('9aecb961-578c-4478-a582-196ab33610f5', 'alex@accounts.doomscroll.invalid', now(), false),
+  ('9aecb961-578c-4478-a582-196ab33610f6', 'sam@accounts.doomscroll.invalid', now(), false),
+  ('9aecb961-578c-4478-a582-196ab33610f7', 'jamie@accounts.doomscroll.invalid', now(), false),
+  ('9aecb961-578c-4478-a582-196ab33610f8', null, null, true);
 
 set local role anon;
 
@@ -20,6 +21,23 @@ end;
 $$;
 
 set local role authenticated;
+select set_config('request.jwt.claim.sub', '9aecb961-578c-4478-a582-196ab33610f8', true);
+
+do $$
+begin
+  begin
+    perform public.create_reel_group('Anonymous Group', 'Anonymous');
+    raise exception 'An anonymous account could create a group';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.join_reel_group('0000000000000000', 'Anonymous');
+    raise exception 'An anonymous account could join a group';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$$;
+
 select set_config('request.jwt.claim.sub', '9aecb961-578c-4478-a582-196ab33610f5', true);
 
 do $$
@@ -33,7 +51,7 @@ begin
   assert first_id = second_id, 'Retried group creation made a duplicate';
   select invite_code into code from public.list_reel_groups() where id = first_id;
   assert code ~ '^[0-9a-f]{16}$', 'Unexpected invite format';
-  assert (select display_name from public.read_reel_group_board(first_id, current_date)) = 'Alex',
+  assert (select display_name from public.read_reel_group_board(first_id, current_date)) = 'alex',
     'The owner membership was not created or a retry changed the display name';
   perform set_config('doomscroll.test_group_id', first_id::text, true);
   perform set_config('doomscroll.test_group_code', code, true);
@@ -69,14 +87,14 @@ declare
   day date := (now() at time zone 'UTC')::date;
 begin
   perform public.sync_reel_group_total(day, 0);
-  assert (select reel_count from public.read_reel_group_board(target_id, day) where display_name = 'Sam') = 0,
+  assert (select reel_count from public.read_reel_group_board(target_id, day) where display_name = 'sam') = 0,
     'Zero should be a reported count';
   perform public.sync_reel_group_total(day, 7);
   perform public.sync_reel_group_total(day, 7);
   perform public.sync_reel_group_total(day, 4);
-  assert (select reel_count from public.read_reel_group_board(target_id, day) where display_name = 'Sam') = 7,
+  assert (select reel_count from public.read_reel_group_board(target_id, day) where display_name = 'sam') = 7,
     'Duplicate or stale sync changed the count';
-  assert (select reel_count from public.read_reel_group_board(target_id, day) where display_name = 'Alex') is null,
+  assert (select reel_count from public.read_reel_group_board(target_id, day) where display_name = 'alex') is null,
     'Sync wrote another member’s total';
 end;
 $$;
@@ -92,7 +110,7 @@ begin
     'Sync missed a current membership';
   assert (select reel_count from public.read_reel_group_board(private_id, day)) is null,
     'Sync leaked a count into another date';
-  assert (select reel_count from public.read_reel_group_board(target_id, day) where display_name = 'Sam') = 7,
+  assert (select reel_count from public.read_reel_group_board(target_id, day) where display_name = 'sam') = 7,
     'Tomorrow’s total changed the previous day';
   begin
     perform public.sync_reel_group_total(day + 2, 3);
@@ -120,7 +138,7 @@ begin
   end;
 
   perform public.join_reel_group(code, 'Sam');
-  assert (select reel_count from public.read_reel_group_board(target_id, day) where display_name = 'Sam') is null,
+  assert (select reel_count from public.read_reel_group_board(target_id, day) where display_name = 'sam') is null,
     'Departure retained a shared total';
 end;
 $$;
