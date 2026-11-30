@@ -5,6 +5,7 @@ import { Pressable, StyleSheet } from 'react-native';
 import { DoomBrand } from '@/components/DoomBrand';
 import { useDoomMotion } from '@/components/DoomMotion';
 import Colors from '@/constants/Colors';
+import { spacing, touchTarget } from '@/constants/Layout';
 import { useForegroundGroupSync } from '@/lib/groups/useForegroundGroupSync';
 import { useColorScheme } from '@/components/useColorScheme';
 import { useClientOnlyValue } from '@/components/useClientOnlyValue';
@@ -30,6 +31,8 @@ function AppTabs() {
       screenOptions={{
         animation: 'shift',
         tabBarActiveTintColor: colors.accent,
+        tabBarItemStyle: { minHeight: touchTarget },
+        tabBarLabelStyle: { fontWeight: '600' },
         tabBarInactiveTintColor: colors.secondaryText,
         tabBarStyle: { backgroundColor: colors.background, borderTopColor: colors.border },
         headerStyle: { backgroundColor: colors.background },
@@ -100,5 +103,5 @@ function AppTabs() {
 }
 
 const styles = StyleSheet.create({
-  settings: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center', marginRight: 8 },
+  settings: { minWidth: touchTarget, minHeight: touchTarget, alignItems: 'center', justifyContent: 'center', marginRight: spacing.sm },
 });
