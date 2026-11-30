@@ -52,7 +52,8 @@ export default function WelcomeScreen() {
             <View style={styles.actions}>
               {ReelTracker && <ActionButton title="Set up tracking" primary
                 onPress={() => run(() => setSetup(true), { to: '/welcome' })} />}
-              <ActionButton title="Explore first" quiet={!!ReelTracker} primary={!ReelTracker} onPress={enterApp} />
+              <ActionButton title={ReelTracker ? 'Explore first' : 'Open DOOMscroll'} quiet={!!ReelTracker}
+                primary={!ReelTracker} onPress={enterApp} />
             </View>
           </>
         )}
