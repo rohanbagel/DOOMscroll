@@ -1,18 +1,14 @@
-import { router } from 'expo-router';
 import { ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { TrackingSetup } from '@/components/TrackingSetup';
+import { useDoomStackBack } from '@/components/DoomMotion';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
 
 export default function TrackingSetupScreen() {
   const colors = Colors[useColorScheme()];
-
-  function done() {
-    if (router.canGoBack()) router.back();
-    else router.replace('/(tabs)');
-  }
+  const done = useDoomStackBack();
 
   return (
     <SafeAreaView edges={['left', 'right', 'bottom']} style={[styles.screen, { backgroundColor: colors.background }]}>

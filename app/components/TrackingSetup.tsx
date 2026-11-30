@@ -1,11 +1,14 @@
+import { usePathname } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { ActionButton } from '@/components/ActionButton';
+import { DoomSpot } from '@/components/DoomMotion';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
 import { useTrackingAccess } from '@/lib/useTrackingAccess';
 
 export function TrackingSetup({ onDone, dark }: { onDone: () => void; dark?: boolean }) {
+  const path = usePathname();
   const scheme = useColorScheme();
   const colors = Colors[dark ? 'dark' : scheme];
   const { enabled, available, status, unavailable, open, openingFailed } = useTrackingAccess();
@@ -40,6 +43,8 @@ export function TrackingSetup({ onDone, dark }: { onDone: () => void; dark?: boo
           Couldn’t open Android Settings. Try again or open Accessibility from the Settings app.
         </Text>
       )}
+      <DoomSpot name={path} pose={enabled ? 'phone' : 'seated'} width={144}
+        style={styles.doom} />
       <View style={styles.actions}>
         {available && !enabled && (
           <ActionButton title="Open Android Settings" onPress={open} primary dark={dark} />
@@ -55,7 +60,8 @@ const styles = StyleSheet.create({
   heading: { gap: 8 },
   title: { fontSize: 30, fontWeight: '800', letterSpacing: -0.8 },
   body: { fontSize: 16, lineHeight: 23 },
-  panel: { padding: 16, borderRadius: 18, gap: 6 },
+  panel: { padding: 16, borderRadius: 8, gap: 6 },
+  doom: { alignSelf: 'flex-end' },
   status: { fontSize: 17, fontWeight: '700' },
   actions: { marginTop: 'auto', paddingTop: 4, gap: 6 },
 });
