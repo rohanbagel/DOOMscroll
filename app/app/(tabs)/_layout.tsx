@@ -2,6 +2,8 @@ import { SymbolView } from 'expo-symbols';
 import { Redirect, router, Tabs, usePathname } from 'expo-router';
 import { Pressable, StyleSheet } from 'react-native';
 
+import { DoomBrand } from '@/components/DoomBrand';
+import { useDoomMotion } from '@/components/DoomMotion';
 import Colors from '@/constants/Colors';
 import { useForegroundGroupSync } from '@/lib/groups/useForegroundGroupSync';
 import { useColorScheme } from '@/components/useColorScheme';
@@ -20,10 +22,13 @@ export default function TabLayout() {
 function AppTabs() {
   useForegroundGroupSync();
   const colors = Colors[useColorScheme()];
+  const path = usePathname();
+  const { run } = useDoomMotion();
 
   return (
     <Tabs
       screenOptions={{
+        animation: 'shift',
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.secondaryText,
         tabBarStyle: { backgroundColor: colors.background, borderTopColor: colors.border },
@@ -36,11 +41,19 @@ function AppTabs() {
       }}>
       <Tabs.Screen
         name="index"
+        listeners={{
+          tabPress(event) {
+            if (path === '/') return;
+            event.preventDefault();
+            run(() => router.navigate('/(tabs)'), { to: '/', reverse: true });
+          },
+        }}
         options={{
           title: 'Today',
+          headerTitle: () => <DoomBrand />,
           headerRight: () => (
             <Pressable accessibilityRole="button" accessibilityLabel="Settings" style={styles.settings}
-              onPress={() => router.push('/settings')}>
+              onPress={() => run(() => router.push('/settings'), { to: '/settings' })}>
               <SymbolView name={{ ios: 'gearshape', android: 'settings', web: 'settings' }}
                 tintColor={colors.text} size={24} />
             </Pressable>
@@ -60,6 +73,13 @@ function AppTabs() {
       />
       <Tabs.Screen
         name="leaderboard"
+        listeners={{
+          tabPress(event) {
+            if (path === '/leaderboard') return;
+            event.preventDefault();
+            run(() => router.navigate('/(tabs)/leaderboard'), { to: '/leaderboard' });
+          },
+        }}
         options={{
           title: 'Groups',
           tabBarIcon: ({ color }) => (
