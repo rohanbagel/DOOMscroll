@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
+import { radius, touchTarget } from '@/constants/Layout';
 import type { ReelGroup } from '@/lib/groups/model';
 
 export function GroupPicker({ groups, selectedId, onSelect, disabled }: {
@@ -38,7 +39,7 @@ export function GroupPicker({ groups, selectedId, onSelect, disabled }: {
 
 const styles = StyleSheet.create({
   list: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  item: { maxWidth: '100%', minHeight: 48, paddingHorizontal: 12, paddingVertical: 8, justifyContent: 'center',
-    borderRadius: 8, borderWidth: 1 },
-  name: { fontWeight: '600', fontSize: 14 },
+  item: { maxWidth: '100%', minHeight: touchTarget, paddingHorizontal: 12, paddingVertical: 8, justifyContent: 'center',
+    borderRadius: radius.button, borderWidth: 1 },
+  name: { flexShrink: 1, fontWeight: '600', fontSize: 15 },
 });
