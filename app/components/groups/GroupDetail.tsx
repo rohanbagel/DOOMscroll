@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { DoomSpot, useDoomMotion } from '@/components/DoomMotion';
 import { useColorScheme } from '@/components/useColorScheme';
@@ -18,6 +18,8 @@ const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', tim
 export function GroupDetail({ group, onLeave }: { group: ReelGroup; onLeave: () => void }) {
   const colors = Colors[useColorScheme()];
   const { run } = useDoomMotion();
+  const { width, fontScale } = useWindowDimensions();
+  const compact = width < 360 || fontScale >= 1.35;
   const { scores, date, loading, error, syncFailed, refresh } = useGroupBoard(group.id);
 
   const [confirmLeave, setConfirmLeave] = useState(false);
@@ -42,7 +44,7 @@ export function GroupDetail({ group, onLeave }: { group: ReelGroup; onLeave: () 
     <View style={styles.detail}>
       <View style={[styles.groupHeading, { borderColor: colors.border }]}>
         <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>{group.name}</Text>
-        <DoomSpot name="/leaderboard" pose="invite" width={118} />
+        <DoomSpot name="/leaderboard" pose="invite" width={compact ? 88 : 118} />
       </View>
       <GroupInvite group={group} />
       <View style={styles.board}>
@@ -85,7 +87,7 @@ export function GroupDetail({ group, onLeave }: { group: ReelGroup; onLeave: () 
 const styles = StyleSheet.create({
   detail: { gap: 16 },
   groupHeading: { flexDirection: 'row', alignItems: 'center', gap: 10, borderBottomWidth: StyleSheet.hairlineWidth },
-  title: { flex: 1, fontSize: 27, fontWeight: '700' },
+  title: { flex: 1, flexShrink: 1, fontSize: 27, fontWeight: '700' },
   heading: { fontSize: 20, fontWeight: '700' },
   board: { gap: 8 },
   notice: { padding: 12, borderRadius: radius.field },
