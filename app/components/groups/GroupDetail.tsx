@@ -61,12 +61,13 @@ export function GroupDetail({ group, onLeave }: { group: ReelGroup; onLeave: () 
         {scores?.length === 0 && <GroupMessage>No members to display.</GroupMessage>}
       </View>
       {confirmLeave ? (
-        <View style={styles.board}>
+        <View style={[styles.notice, styles.board, { backgroundColor: colors.accentSurface }]}>
+          <Text accessibilityRole="header" style={[styles.heading, { color: colors.text }]}>Leave this group?</Text>
           <GroupMessage>Leaving removes your shared totals from this group.</GroupMessage>
           {leaveError && <GroupMessage announce>Could not leave the group. Check your connection and retry.</GroupMessage>}
           <View style={styles.leaveActions}>
             <GroupButton title="Confirm leave" onPress={() => void leave()} disabled={leaving} />
-            <GroupButton title="Stay in group"
+            <GroupButton title="Stay in group" primary
               onPress={() => run(() => setConfirmLeave(false), { to: '/leaderboard', reverse: true })}
               disabled={leaving} />
           </View>
