@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 
+import { DoomSpot, useDoomBack, useDoomMotion } from '@/components/DoomMotion';
 import { GroupButton, GroupMessage } from '@/components/groups/GroupControls';
 import { GroupDetail } from '@/components/groups/GroupDetail';
 import { GroupForm, type GroupFormMode } from '@/components/groups/GroupForm';
@@ -14,15 +16,20 @@ import { supabase } from '@/lib/supabase';
 
 export default function GroupsScreen() {
   const colors = Colors[useColorScheme()];
+  const { run } = useDoomMotion();
   const { groups, selected, selectGroup, forgetGroup, loading, error, refresh } = useGroups(!!supabase);
   const [form, setForm] = useState<GroupFormMode | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   function openForm(mode: GroupFormMode | null) {
-    setFormError(null);
-    setForm(mode);
+    run(() => {
+      setFormError(null);
+      setForm(mode);
+    }, { to: '/leaderboard', reverse: mode === null });
   }
+
+  useDoomBack(form && !busy ? () => openForm(null) : null);
 
   async function submit(value: string, displayName: string) {
     if (!form || busy) return;
@@ -48,6 +55,7 @@ export default function GroupsScreen() {
         <View style={[styles.empty, { backgroundColor: colors.accentSurface }]}>
           <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>Groups unavailable</Text>
           <GroupMessage>Private groups are unavailable in this build. You can still see your own counts on Today.</GroupMessage>
+          <DoomSpot name="/leaderboard" style={styles.doom} />
         </View>
       ) : (
         <>
@@ -57,14 +65,24 @@ export default function GroupsScreen() {
               <GroupMessage>Create a private group or use an invite code to compare daily Reel counts with friends.</GroupMessage>
             </View>
           )}
+          {(!selected || form) && <DoomSpot name="/leaderboard" style={styles.doom} />}
           {Platform.OS !== 'android' && <GroupMessage>Reel totals sync from Android devices.</GroupMessage>}
           <GroupPicker groups={groups} selectedId={selected?.id} disabled={busy}
-            onSelect={(id) => { openForm(null); selectGroup(id); }} />
-          {!form && selected && (
-            <GroupDetail key={selected.id} group={selected} onLeave={() => {
-              forgetGroup(selected.id);
-              void refresh();
+            onSelect={(id) => {
+              if (id === selected?.id && !form) return;
+              run(() => {
+                setForm(null);
+                setFormError(null);
+                selectGroup(id);
+              }, { to: '/leaderboard' });
             }} />
+          {!form && selected && (
+            <Animated.View key={selected.id} entering={FadeIn.duration(180)}>
+              <GroupDetail group={selected} onLeave={() => {
+                forgetGroup(selected.id);
+                void refresh();
+              }} />
+            </Animated.View>
           )}
           {error && (
             <View style={styles.status}>
@@ -97,8 +115,9 @@ const styles = StyleSheet.create({
     paddingVertical: 24,
     gap: 18,
   },
-  empty: { padding: 20, borderRadius: 20, gap: 8 },
+  empty: { padding: 20, borderRadius: 8, gap: 8 },
   title: { fontSize: 28, fontWeight: '800', letterSpacing: -0.5 },
+  doom: { alignSelf: 'flex-end' },
   status: { alignItems: 'flex-start', gap: 8 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 });
