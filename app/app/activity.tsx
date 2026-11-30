@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { DoomSpot, useDoomStackBack } from '@/components/DoomMotion';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
+import { radius } from '@/constants/Layout';
 import { formatReelDate, formatReelHour, formatReelTotal } from '@/lib/reelHistory';
 import ReelTracker, { type ReelDay } from '@/modules/reel-tracker';
 
@@ -51,7 +52,7 @@ export default function ActivityScreen() {
         {currentDay ? (
           <>
             <Text accessibilityRole="header" style={[styles.date, { color: colors.text }]}>{formatReelDate(currentDay.date)}</Text>
-            <View style={[styles.panel, { borderColor: colors.border }]}>
+            <View style={[styles.panel, { borderColor: colors.border, backgroundColor: colors.accentSurface }]}>
               <Text style={[styles.total, { color: colors.text }]}>{formatReelTotal(currentDay.count)}</Text>
               {busiest.length > 0 && (
                 <Text style={[styles.body, { color: colors.text }]}>
@@ -133,7 +134,7 @@ export default function ActivityScreen() {
 const styles = StyleSheet.create({
   content: { width: '100%', maxWidth: 560, alignSelf: 'center', padding: 24, gap: 20 },
   date: { fontSize: 30, fontWeight: '800', letterSpacing: -0.6 },
-  panel: { borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: 14, gap: 4 },
+  panel: { borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.panel, padding: 16, gap: 4 },
   total: { fontSize: 37, fontFamily: Platform.OS === 'ios' ? 'Georgia' : 'serif', fontVariant: ['tabular-nums'] },
   peak: { flexDirection: 'row', alignItems: 'center', gap: 8, borderTopWidth: StyleSheet.hairlineWidth },
   peakCopy: { flex: 1, gap: 3 },
