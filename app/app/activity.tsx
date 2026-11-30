@@ -19,7 +19,8 @@ export default function ActivityScreen() {
   const { date } = useLocalSearchParams<{ date?: string }>();
   const colors = Colors[useColorScheme()];
   const { width, fontScale } = useWindowDimensions();
-  const ticks = width < 360 || fontScale >= 1.35 ? [0, 12] : [0, 6, 12, 18];
+  const compact = width < 360 || fontScale >= 1.35;
+  const ticks = compact ? [0, 12] : [0, 6, 12, 18];
   useDoomStackBack();
   const [day, setDay] = useState<ReelDay | null>();
 
@@ -84,14 +85,14 @@ export default function ActivityScreen() {
                     ))}
                   </View>
                 </Animated.View>
-                <View style={[styles.peak, { borderColor: colors.border }]}>
+                <View style={[styles.peak, compact && styles.compactPeak, { borderColor: colors.border }]}>
                   <View style={styles.peakCopy}>
                     <Text style={[styles.peakTime, { color: colors.text }]}>
                       {busiest.length === 1 ? formatReelHour(busiest[0]) : 'Peak activity'}
                     </Text>
                     <Text style={[styles.body, { color: colors.secondaryText }]}>{formatReelTotal(peak)}</Text>
                   </View>
-                  <DoomSpot name="/activity" pose="chart" width={140} />
+                  <DoomSpot name="/activity" pose="chart" width={compact ? 96 : 140} />
                 </View>
                 {recorded < currentDay.count && (
                   <Text style={[styles.body, { color: colors.secondaryText }]}>
@@ -139,6 +140,7 @@ const styles = StyleSheet.create({
   panel: { borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.panel, padding: 16, gap: 4 },
   total: { fontSize: 37, fontFamily: Platform.OS === 'ios' ? 'Georgia' : 'serif', fontVariant: ['tabular-nums'] },
   peak: { flexDirection: 'row', alignItems: 'center', gap: 8, borderTopWidth: StyleSheet.hairlineWidth },
+  compactPeak: { flexWrap: 'wrap', paddingVertical: 8 },
   peakCopy: { flex: 1, gap: 3 },
   peakTime: { fontSize: 29, fontFamily: Platform.OS === 'ios' ? 'Georgia' : 'serif' },
   doom: { alignSelf: 'flex-end' },
