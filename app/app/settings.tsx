@@ -6,6 +6,7 @@ import { ActionButton } from '@/components/ActionButton';
 import { DoomSpot, useDoomMotion, useDoomStackBack } from '@/components/DoomMotion';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
+import { radius } from '@/constants/Layout';
 import { useTrackingAccess } from '@/lib/useTrackingAccess';
 
 export default function SettingsScreen() {
@@ -33,7 +34,7 @@ export default function SettingsScreen() {
             </Text>
           )}
         </View>
-        <View style={styles.section}>
+        <View style={[styles.section, { borderColor: colors.border }]}>
           <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>Privacy</Text>
           <Text style={[styles.body, { color: colors.secondaryText }]}>
             DOOMscroll uses Android Accessibility to detect Instagram Reels as you watch them. Your hourly activity stays on this device.
@@ -51,9 +52,9 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { width: '100%', maxWidth: 560, alignSelf: 'center', padding: 24, gap: 28 },
-  panel: { padding: 18, borderRadius: 8, gap: 12 },
+  panel: { padding: 20, borderRadius: radius.panel, gap: 12 },
   doom: { alignSelf: 'flex-end' },
-  section: { gap: 10 },
+  section: { borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.panel, padding: 20, gap: 10 },
   title: { fontSize: 23, fontWeight: '800' },
   status: { fontSize: 17, fontWeight: '700' },
   body: { fontSize: 16, lineHeight: 24 },
