@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState, type ComponentRef } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { useColorScheme } from '@/components/useColorScheme';
@@ -18,6 +18,7 @@ export function GroupForm({ mode, onSubmit, onCancel, busy, error }: {
   error: string | null;
 }) {
   const colors = Colors[useColorScheme()];
+  const groupInput = useRef<ComponentRef<typeof TextInput>>(null);
   const [displayName, setDisplayName] = useState('');
   const [groupValue, setGroupValue] = useState('');
   const creating = mode === 'create';
@@ -38,6 +39,9 @@ export function GroupForm({ mode, onSubmit, onCancel, busy, error }: {
         value={displayName}
         onChangeText={setDisplayName}
         autoCapitalize="words"
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => groupInput.current?.focus()}
         editable={!busy}
       />
       {displayName.trim().length > 0 && !isValidName(displayName, DISPLAY_NAME_LIMIT) && (
@@ -45,12 +49,15 @@ export function GroupForm({ mode, onSubmit, onCancel, busy, error }: {
       )}
       <Text style={[styles.label, { color: colors.text }]}>{label}</Text>
       <TextInput
+        ref={groupInput}
         accessibilityLabel={label}
         style={fieldStyle}
         value={groupValue}
         onChangeText={setGroupValue}
         autoCapitalize={creating ? 'sentences' : 'none'}
         autoCorrect={creating}
+        returnKeyType="done"
+        onSubmitEditing={() => { if (valid && !busy) onSubmit(groupValue, displayName); }}
         editable={!busy}
       />
       {groupValue.trim().length > 0 && (creating ? !isValidName(groupValue, GROUP_NAME_LIMIT) : !isValidInviteCode(groupValue)) && (
