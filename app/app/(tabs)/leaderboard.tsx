@@ -9,6 +9,7 @@ import { GroupForm, type GroupFormMode } from '@/components/groups/GroupForm';
 import { GroupPicker } from '@/components/groups/GroupPicker';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
+import { radius } from '@/constants/Layout';
 import { createGroup, joinGroup } from '@/lib/groups/api';
 import { groupError } from '@/lib/groups/errors';
 import { useGroups } from '@/lib/groups/useGroups';
@@ -52,7 +53,7 @@ export default function GroupsScreen() {
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled">
       {!supabase ? (
-        <View style={[styles.empty, { backgroundColor: colors.accentSurface }]}>
+        <View style={[styles.empty, { backgroundColor: colors.accentSurface, borderColor: colors.border }]}>
           <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>Groups unavailable</Text>
           <GroupMessage>Private groups are unavailable in this build. You can still see your own counts on Today.</GroupMessage>
           <DoomSpot name="/leaderboard" style={styles.doom} />
@@ -60,7 +61,7 @@ export default function GroupsScreen() {
       ) : (
         <>
           {!selected && !form && !loading && !error && (
-            <View style={[styles.empty, { backgroundColor: colors.accentSurface }]}>
+            <View style={[styles.empty, { backgroundColor: colors.accentSurface, borderColor: colors.border }]}>
               <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>Scroll less together</Text>
               <GroupMessage>Create a private group or use an invite code to compare daily Reel counts with friends.</GroupMessage>
             </View>
@@ -115,7 +116,7 @@ const styles = StyleSheet.create({
     paddingVertical: 24,
     gap: 18,
   },
-  empty: { padding: 20, borderRadius: 8, gap: 8 },
+  empty: { padding: 20, borderRadius: radius.panel, borderWidth: StyleSheet.hairlineWidth, gap: 8 },
   title: { fontSize: 28, fontWeight: '800', letterSpacing: -0.5 },
   doom: { alignSelf: 'flex-end' },
   status: { alignItems: 'flex-start', gap: 8 },
