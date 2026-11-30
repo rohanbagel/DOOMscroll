@@ -129,7 +129,7 @@ export default function TrackerScreen() {
         ) : null}
       </View>
 
-      <View style={styles.statusSection}>
+      <View style={[styles.statusSection, styles.statusPanel, { borderColor: colors.border }]}>
         <View accessibilityLiveRegion="polite" style={styles.statusText}>
           <Text accessibilityRole="header" style={[styles.status, { color: colors.text }]}>
             {status}
@@ -218,6 +218,7 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
     fontVariant: ['tabular-nums'],
   },
+  statusPanel: { borderWidth: 1, borderRadius: radius.panel, padding: 16 },
   statusSection: {
     gap: 12,
   },
