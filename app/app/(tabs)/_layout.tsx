@@ -38,6 +38,7 @@ function AppTabs() {
         headerStyle: { backgroundColor: colors.background },
         headerTintColor: colors.text,
         headerShadowVisible: false,
+        headerTitle: () => <DoomBrand />,
         // Disable the static render of the header on web
         // to prevent a hydration error in React Navigation v6.
         headerShown: useClientOnlyValue(false, true),
@@ -53,7 +54,6 @@ function AppTabs() {
         }}
         options={{
           title: 'Today',
-          headerTitle: () => <DoomBrand />,
           headerRight: () => (
             <Pressable accessibilityRole="button" accessibilityLabel="Settings" style={styles.settings}
               onPress={() => run(() => router.push('/settings'), { to: '/settings' })}>
