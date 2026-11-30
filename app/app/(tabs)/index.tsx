@@ -173,7 +173,7 @@ export default function TrackerScreen() {
         <View
           accessible
           accessibilityLabel={`Undated reels, ${legacyCount.toLocaleString()}`}
-          style={[styles.splitRow, styles.legacyRow, { borderColor: colors.border }]}>
+          style={[styles.splitRow, styles.legacyRow, { borderColor: colors.border, backgroundColor: colors.accentSurface }]}>
           <Text style={[styles.body, { color: colors.secondaryText }]}>Undated reels</Text>
           <Text style={[styles.rowCount, { color: colors.text }]}>{legacyCount.toLocaleString()}</Text>
         </View>
@@ -245,8 +245,9 @@ const styles = StyleSheet.create({
     paddingVertical: 9,
   },
   legacyRow: {
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    paddingBottom: 9,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: radius.panel,
+    padding: 16,
   },
   rowCount: {
     fontSize: 15,
