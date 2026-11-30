@@ -1,36 +1,37 @@
 import { router, Stack, usePathname } from 'expo-router';
-import { StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
 
 import { ActionButton } from '@/components/ActionButton';
 import { DoomSpot, useDoomMotion } from '@/components/DoomMotion';
-import { Text, View } from '@/components/Themed';
+import { Text } from '@/components/Themed';
 
 export default function NotFoundScreen() {
   const pathname = usePathname();
   const { run } = useDoomMotion();
   return (
     <>
-      <Stack.Screen options={{ title: 'Oops!' }} />
-      <View style={styles.container}>
-        <Text style={styles.title}>This screen doesn&apos;t exist.</Text>
+      <Stack.Screen options={{ title: 'Page unavailable' }} />
+      <ScrollView contentContainerStyle={styles.container}>
+        <Text accessibilityRole="header" style={styles.title}>This page is unavailable.</Text>
 
         <DoomSpot name={pathname} />
         <ActionButton title="Go to Today" primary
           onPress={() => run(() => router.replace('/(tabs)'), { to: '/', reverse: true })} />
-      </View>
+      </ScrollView>
     </>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 20,
     gap: 14,
   },
   title: {
+    textAlign: 'center',
     fontSize: 20,
     fontWeight: 'bold',
   },
