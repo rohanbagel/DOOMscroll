@@ -1,4 +1,5 @@
 import { supabase } from '../supabase';
+import { accountUsername } from './account';
 import { normalizeInviteCode, type GroupMemberScore, type ReelGroup } from './model';
 
 function groupsClient() {
@@ -13,26 +14,26 @@ export async function getGroupSession() {
 }
 
 async function ensureGroupSession() {
-  if (await getGroupSession()) return;
-  const { error } = await groupsClient().auth.signInAnonymously();
-  if (error) throw error;
+  const username = accountUsername(await getGroupSession());
+  if (!username) throw new Error('Sign in with a Groups account to continue.');
+  return username;
 }
 
-export async function createGroup(name: string, displayName: string): Promise<string> {
-  await ensureGroupSession();
+export async function createGroup(name: string): Promise<string> {
+  const username = await ensureGroupSession();
   const { data, error } = await groupsClient().rpc('create_reel_group', {
     p_name: name.trim(),
-    p_display_name: displayName.trim(),
+    p_display_name: username,
   });
   if (error) throw error;
   return data;
 }
 
-export async function joinGroup(code: string, displayName: string): Promise<string> {
-  await ensureGroupSession();
+export async function joinGroup(code: string): Promise<string> {
+  const username = await ensureGroupSession();
   const { data, error } = await groupsClient().rpc('join_reel_group', {
     p_code: normalizeInviteCode(code),
-    p_display_name: displayName.trim(),
+    p_display_name: username,
   });
   if (error?.code === 'P0001') throw new Error('Too many attempts. Try again in a minute.');
   if (error) throw error;

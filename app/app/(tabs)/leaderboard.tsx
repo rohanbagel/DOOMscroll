@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import type { Session } from '@supabase/supabase-js';
+import { useEffect, useState } from 'react';
 import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { DoomSpot, useDoomBack, useDoomMotion } from '@/components/DoomMotion';
+import { GroupAccountForm } from '@/components/groups/GroupAccountForm';
 import { GroupButton, GroupMessage } from '@/components/groups/GroupControls';
 import { GroupDetail } from '@/components/groups/GroupDetail';
 import { GroupForm, type GroupFormMode } from '@/components/groups/GroupForm';
@@ -11,17 +13,88 @@ import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
 import { radius } from '@/constants/Layout';
 import { createGroup, joinGroup } from '@/lib/groups/api';
+import { accountUsername } from '@/lib/groups/account';
 import { groupError } from '@/lib/groups/errors';
 import { useGroups } from '@/lib/groups/useGroups';
 import { supabase } from '@/lib/supabase';
 
 export default function GroupsScreen() {
   const colors = Colors[useColorScheme()];
+  const [session, setSession] = useState<Session | null>();
+  const [intent, setIntent] = useState<GroupFormMode | null>(null);
+  const [showAccount, setShowAccount] = useState(false);
+  const [authError, setAuthError] = useState(false);
+
+  useEffect(() => {
+    if (!supabase) return;
+    const client = supabase;
+    let subscribed = true;
+    let authEventReceived = false;
+    const { data: { subscription } } = client.auth.onAuthStateChange((event, next) => {
+      if (!subscribed || event === 'INITIAL_SESSION') return;
+      authEventReceived = true;
+      setAuthError(false);
+      setSession(next);
+    });
+    void client.auth.getSession().then(({ data, error }) => {
+      if (!subscribed || authEventReceived) return;
+      setAuthError(Boolean(error));
+      setSession(data.session);
+    });
+    return () => {
+      subscribed = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  const username = accountUsername(session ?? null);
+  if (username && session && !showAccount) {
+    return <SignedInGroups key={session.user.id} username={username} initialForm={intent}
+      onIntentHandled={() => setIntent(null)} />;
+  }
+
+  return (
+    <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled">
+      {!supabase ? (
+        <GroupMessage>Private Groups are unavailable in this build. Personal tracking is available on Today.</GroupMessage>
+      ) : session === undefined ? (
+        <GroupMessage announce>Loading Groups account…</GroupMessage>
+      ) : showAccount ? (
+        <GroupAccountForm upgrading={session?.user.is_anonymous === true}
+          onComplete={() => setShowAccount(false)}
+          onCancel={() => { setIntent(null); setShowAccount(false); }} />
+      ) : (
+        <>
+          <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>Scroll less together</Text>
+          <GroupMessage>Use a username and password to create or join a private group.</GroupMessage>
+          {authError && <GroupMessage announce>Could not restore your session. Sign in to try again.</GroupMessage>}
+          <GroupButton title="Create group" primary onPress={() => { setIntent('create'); setShowAccount(true); }} />
+          <GroupButton title="Join with code" onPress={() => { setIntent('join'); setShowAccount(true); }} />
+          <GroupButton title="Sign in or create an account" onPress={() => setShowAccount(true)} />
+          <DoomSpot name="/leaderboard" style={styles.doom} />
+        </>
+      )}
+    </ScrollView>
+  );
+}
+
+function SignedInGroups({ username, initialForm, onIntentHandled }: {
+  username: string;
+  initialForm: GroupFormMode | null;
+  onIntentHandled: () => void;
+}) {
+  const colors = Colors[useColorScheme()];
   const { run } = useDoomMotion();
   const { groups, selected, selectGroup, forgetGroup, loading, error, refresh } = useGroups(!!supabase);
-  const [form, setForm] = useState<GroupFormMode | null>(null);
+  const [form, setForm] = useState<GroupFormMode | null>(initialForm);
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [signOutError, setSignOutError] = useState(false);
+
+  useEffect(() => {
+    if (initialForm) onIntentHandled();
+  }, [initialForm, onIntentHandled]);
 
   function openForm(mode: GroupFormMode | null) {
     run(() => {
@@ -32,12 +105,12 @@ export default function GroupsScreen() {
 
   useDoomBack(form && !busy ? () => openForm(null) : null);
 
-  async function submit(value: string, displayName: string) {
+  async function submit(value: string) {
     if (!form || busy) return;
     setBusy(true);
     setFormError(null);
     try {
-      const id = form === 'create' ? await createGroup(value, displayName) : await joinGroup(value, displayName);
+      const id = form === 'create' ? await createGroup(value) : await joinGroup(value);
       setForm(null);
       await refresh(id);
     } catch (failure) {
@@ -93,7 +166,7 @@ export default function GroupsScreen() {
           )}
           {loading && !selected && <GroupMessage announce>Loading groups…</GroupMessage>}
           {form ? (
-            <GroupForm key={form} mode={form} onSubmit={(value, name) => void submit(value, name)}
+            <GroupForm key={form} mode={form} onSubmit={(value) => void submit(value)}
               onCancel={() => openForm(null)} busy={busy} error={formError} />
           ) : (
             <View style={styles.actions}>
@@ -102,6 +175,18 @@ export default function GroupsScreen() {
             </View>
           )}
           {(!selected || form) && <DoomSpot name="/leaderboard" style={styles.doom} />}
+          {!form && (
+            <View style={styles.status}>
+              <GroupMessage>Signed in as @{username}</GroupMessage>
+              {signOutError && <GroupMessage announce>Could not sign out. Try again.</GroupMessage>}
+              <GroupButton title="Sign out" onPress={() => {
+                setSignOutError(false);
+                void supabase?.auth.signOut({ scope: 'local' }).then(({ error: failure }) => {
+                  setSignOutError(Boolean(failure));
+                });
+              }} />
+            </View>
+          )}
         </>
       )}
     </ScrollView>
