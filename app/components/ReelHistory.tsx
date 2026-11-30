@@ -65,7 +65,10 @@ export function ReelHistory({ days }: { days: ReelDay[] }) {
         </Animated.View>
       )}
       <Pressable accessibilityRole="button" onPress={() => openDay(today.date)}
+        accessibilityLabel="Hourly activity, today"
         style={({ pressed }) => [styles.panel, styles.summary, { borderColor: colors.border, opacity: pressed ? 0.7 : 1 }]}>
+        <SymbolView accessible={false} name={{ ios: 'clock', android: 'schedule', web: 'schedule' }}
+          tintColor={colors.accent} size={22} />
         <View style={styles.copy}>
           <Text style={[styles.label, { color: colors.text }]}>Hourly activity</Text>
           <Text style={{ color: colors.secondaryText }}>Today</Text>
