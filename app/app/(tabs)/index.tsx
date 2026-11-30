@@ -7,9 +7,11 @@ import {
   StyleSheet,
   Text,
   View,
+  useWindowDimensions,
 } from 'react-native';
 
 import { ActionButton } from '@/components/ActionButton';
+import { DoomSpot, useDoomMotion } from '@/components/DoomMotion';
 import { ReelHistory } from '@/components/ReelHistory';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
@@ -23,6 +25,8 @@ type TrackerReading = {
 
 export default function TrackerScreen() {
   const colors = Colors[useColorScheme()];
+  const { run } = useDoomMotion();
+  const { width } = useWindowDimensions();
   const [reading, setReading] = useState<TrackerReading | null>(null);
 
   useFocusEffect(
@@ -98,7 +102,7 @@ export default function TrackerScreen() {
     <ScrollView
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={styles.content}>
-      <View style={[styles.countSection, { backgroundColor: colors.accentSurface }]}>
+      <View style={[styles.countSection, { borderColor: colors.border }]}>
         <View style={styles.splitRow}>
           <Text accessibilityRole="header" style={[styles.label, { color: colors.text }]}>
             Reels today
@@ -109,11 +113,14 @@ export default function TrackerScreen() {
             </Text>
           ) : null}
         </View>
-        <Text
-          accessibilityLabel={showTodayCount ? undefined : 'Reel count unavailable'}
-          style={[styles.count, { color: colors.accent }]}>
-          {showTodayCount ? today.count.toLocaleString() : '—'}
-        </Text>
+        <View style={styles.countRow}>
+          <Text
+            accessibilityLabel={showTodayCount ? undefined : 'Reel count unavailable'}
+            style={[styles.count, { color: colors.text }]}>
+            {showTodayCount ? today.count.toLocaleString() : '—'}
+          </Text>
+          <DoomSpot name="/" pose="phone" width={Math.min(162, width * 0.39)} />
+        </View>
         {reading?.stats === null ? (
           <Text style={[styles.body, { color: colors.secondaryText }]}>
             Could not load reel counts.
@@ -130,7 +137,8 @@ export default function TrackerScreen() {
         </View>
         {ReelTracker && reading && reading.enabled !== true && (
           <View style={styles.action}>
-            <ActionButton title="Set up tracking" primary onPress={() => router.push('/tracking-setup')} />
+            <ActionButton title="Set up tracking" primary
+              onPress={() => run(() => router.push('/tracking-setup'), { to: '/tracking-setup' })} />
           </View>
         )}
       </View>
@@ -184,10 +192,12 @@ const styles = StyleSheet.create({
     gap: 24,
   },
   countSection: {
-    borderRadius: 24,
-    padding: 24,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    paddingVertical: 22,
     gap: 2,
   },
+  countRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 8 },
   splitRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -200,8 +210,10 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   count: {
-    fontSize: 76,
-    fontWeight: '800',
+    flexShrink: 1,
+    fontSize: 82,
+    fontFamily: Platform.OS === 'ios' ? 'Georgia' : 'serif',
+    includeFontPadding: false,
     fontVariant: ['tabular-nums'],
   },
   statusSection: {
