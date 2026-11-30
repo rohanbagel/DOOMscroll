@@ -5,6 +5,7 @@ import { ActionButton } from '@/components/ActionButton';
 import { DoomSpot } from '@/components/DoomMotion';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
+import { radius, spacing } from '@/constants/Layout';
 import { useTrackingAccess } from '@/lib/useTrackingAccess';
 
 export function TrackingSetup({ onDone, dark }: { onDone: () => void; dark?: boolean }) {
@@ -30,8 +31,13 @@ export function TrackingSetup({ onDone, dark }: { onDone: () => void; dark?: boo
         <Text style={[styles.body, { color: colors.text }]}>
           {!available ? unavailable : enabled
             ? 'You can turn tracking off anytime in Android Accessibility settings.'
-            : 'Select DOOMscroll in Android Accessibility settings, turn it on, then return here.'}
+            : 'Open Android Settings, select DOOMscroll under installed services, and turn it on.'}
         </Text>
+        {!enabled && available && (
+          <Text style={[styles.body, { color: colors.secondaryText }]}>
+            Return here to confirm that tracking is on.
+          </Text>
+        )}
       </View>
       {!enabled && available && (
         <Text style={[styles.body, { color: colors.secondaryText }]}>
@@ -60,7 +66,7 @@ const styles = StyleSheet.create({
   heading: { gap: 8 },
   title: { fontSize: 30, fontWeight: '800', letterSpacing: -0.8 },
   body: { fontSize: 16, lineHeight: 23 },
-  panel: { padding: 16, borderRadius: 8, gap: 6 },
+  panel: { padding: spacing.lg, borderRadius: radius.panel, gap: spacing.sm },
   doom: { alignSelf: 'flex-end' },
   status: { fontSize: 17, fontWeight: '700' },
   actions: { marginTop: 'auto', paddingTop: 4, gap: 6 },
