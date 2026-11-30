@@ -112,6 +112,7 @@ export default function ActivityScreen() {
               </>
             ) : (
               <>
+                <Text accessibilityRole="header" style={[styles.heading, { color: colors.text }]}>Reels by hour</Text>
                 <Text style={[styles.body, { color: colors.secondaryText }]}>
                   {currentDay.count === 0
                     ? 'No Reels were recorded for this day.'
