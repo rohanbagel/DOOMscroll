@@ -27,7 +27,8 @@ type TrackerReading = {
 export default function TrackerScreen() {
   const colors = Colors[useColorScheme()];
   const { run } = useDoomMotion();
-  const { width } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
+  const compact = width < 360 || fontScale >= 1.35;
   const [reading, setReading] = useState<TrackerReading | null>(null);
 
   useFocusEffect(
@@ -114,13 +115,13 @@ export default function TrackerScreen() {
             </Text>
           ) : null}
         </View>
-        <View style={styles.countRow}>
+        <View style={[styles.countRow, compact && styles.compactCountRow]}>
           <Text
             accessibilityLabel={showTodayCount ? undefined : 'Reel count unavailable'}
             style={[styles.count, { color: colors.text }]}>
             {showTodayCount ? today.count.toLocaleString() : '—'}
           </Text>
-          <DoomSpot name="/" pose="phone" width={Math.min(162, width * 0.39)} />
+          <DoomSpot name="/" pose="phone" width={Math.min(162, width * (compact ? 0.32 : 0.39))} />
         </View>
         {reading?.stats === null ? (
           <Text style={[styles.body, { color: colors.secondaryText }]}>
@@ -194,12 +195,12 @@ const styles = StyleSheet.create({
   },
   countSection: {
     borderRadius: radius.panel,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    paddingVertical: 22,
+    borderWidth: StyleSheet.hairlineWidth,
+    padding: 16,
     gap: 2,
   },
   countRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 8 },
+  compactCountRow: { flexWrap: 'wrap', alignItems: 'center' },
   splitRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
