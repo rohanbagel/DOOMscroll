@@ -1,52 +1,50 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { BackHandler, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ActionButton } from '@/components/ActionButton';
+import { DoomBrand } from '@/components/DoomBrand';
+import { DoomSpot, useDoomBack, useDoomMotion } from '@/components/DoomMotion';
 import { TrackingSetup } from '@/components/TrackingSetup';
+import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
 import { useWelcome } from '@/lib/welcome';
 import ReelTracker from '@/modules/reel-tracker';
-
-const colors = Colors.dark;
 
 export default function WelcomeScreen() {
   const { next } = useLocalSearchParams<{ next?: string }>();
   const { finish } = useWelcome();
   const [setup, setSetup] = useState(false);
-
-  useEffect(() => {
-    if (!setup) return;
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      setSetup(false);
-      return true;
-    });
-    return () => subscription.remove();
-  }, [setup]);
+  const colors = Colors[useColorScheme()];
+  const { run } = useDoomMotion();
+  useDoomBack(setup ? () => run(() => setSetup(false), { to: '/welcome', reverse: true }) : null);
 
   function enterApp() {
-    finish();
-    router.replace(next === 'groups' ? '/(tabs)/leaderboard' : '/(tabs)');
+    const groups = next === 'groups';
+    run(() => {
+      finish();
+      router.replace(groups ? '/(tabs)/leaderboard' : '/(tabs)');
+    }, { to: groups ? '/leaderboard' : '/' });
   }
 
   return (
-    <SafeAreaView style={styles.screen}>
+    <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
       <ScrollView contentContainerStyle={[styles.content, setup && styles.setupContent]}>
-        <Text style={styles.wordmark}>DOOMscroll</Text>
+        <DoomBrand centered />
         {setup ? (
-          <TrackingSetup dark onDone={enterApp} />
+          <TrackingSetup onDone={enterApp} />
         ) : (
           <>
             <View style={styles.hero}>
-              <Image source={require('../assets/images/broken-loop.png')} style={styles.logo}
-                resizeMode="contain" accessible={false} />
-              <Text accessibilityRole="header" style={styles.title}>See how much you scroll.</Text>
-              <Text style={styles.subtitle}>Count the Instagram Reels you watch each day.</Text>
+              <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>See how much you scroll.</Text>
+              <Text style={[styles.subtitle, { color: colors.secondaryText }]}>Count the Instagram Reels you watch each day.</Text>
+              <DoomSpot name="/welcome" pose="phone" width={205} />
             </View>
             <View style={styles.actions}>
-              {ReelTracker && <ActionButton title="Set up tracking" dark primary onPress={() => setSetup(true)} />}
-              <ActionButton title="Explore first" dark quiet={!!ReelTracker} primary={!ReelTracker} onPress={enterApp} />
+              {ReelTracker && <ActionButton title="Set up tracking" primary
+                onPress={() => run(() => setSetup(true), { to: '/welcome' })} />}
+              <ActionButton title="Explore first" quiet={!!ReelTracker} primary={!ReelTracker} onPress={enterApp} />
             </View>
           </>
         )}
@@ -56,7 +54,7 @@ export default function WelcomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
+  screen: { flex: 1 },
   content: {
     flexGrow: 1,
     width: '100%',
@@ -67,10 +65,8 @@ const styles = StyleSheet.create({
     gap: 20,
   },
   setupContent: { gap: 16 },
-  wordmark: { color: colors.text, fontSize: 25, fontWeight: '800', textAlign: 'center' },
   hero: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingBottom: 10, gap: 12 },
-  logo: { width: 208, height: 208, borderRadius: 104, maxWidth: '100%' },
-  title: { color: colors.text, textAlign: 'center', fontSize: 39, fontWeight: '800', letterSpacing: -1.2 },
-  subtitle: { color: colors.secondaryText, textAlign: 'center', fontSize: 18, lineHeight: 26, maxWidth: 300 },
+  title: { textAlign: 'center', fontSize: 39, fontWeight: '700', letterSpacing: -1.2 },
+  subtitle: { textAlign: 'center', fontSize: 18, lineHeight: 26, maxWidth: 300 },
   actions: { gap: 8 },
 });
