@@ -19,7 +19,7 @@ DOOM has 372 sarcastic remarks tied to daily Reel milestones, with new lines thr
 
 ## App previews
 
-These stills from the design review show the main flows in Light and After Hours. Counts, names, and invite codes in the previews are examples.
+These stills from the design review show the main flows in Light and After Hours. Counts in the previews are examples.
 
 <p>
   <img src="docs/images/light-welcome.png" alt="Light mode welcome screen with the possum mascot and tracking setup button" width="23%">
