@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { useColorScheme } from '@/components/useColorScheme';
@@ -12,6 +13,7 @@ export function ActionButton({ title, onPress, disabled, primary, quiet, dark }:
   quiet?: boolean;
   dark?: boolean;
 }) {
+  const [focused, setFocused] = useState(false);
   const scheme = useColorScheme();
   const colors = Colors[dark ? 'dark' : scheme];
   return (
@@ -20,11 +22,13 @@ export function ActionButton({ title, onPress, disabled, primary, quiet, dark }:
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
       style={({ pressed }) => [
         styles.button,
         {
-          backgroundColor: primary ? colors.accent : 'transparent',
-          borderColor: quiet ? 'transparent' : primary ? colors.accent : colors.border,
+          backgroundColor: primary ? colors.accent : pressed || focused ? colors.accentSurface : 'transparent',
+          borderColor: focused ? colors.text : quiet ? 'transparent' : primary ? colors.accent : colors.border,
           opacity: disabled ? 0.55 : pressed ? 0.76 : 1,
         },
       ]}>
