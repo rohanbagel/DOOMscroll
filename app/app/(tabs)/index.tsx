@@ -11,11 +11,14 @@ import {
 } from 'react-native';
 
 import { ActionButton } from '@/components/ActionButton';
+import { DoomCommentCard } from '@/components/DoomCommentCard';
 import { DoomSpot, useDoomMotion } from '@/components/DoomMotion';
 import { ReelHistory } from '@/components/ReelHistory';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
 import { radius } from '@/constants/Layout';
+import { claimDoomComment } from '@/lib/doomCommentary';
+import { doomMilestone, type DoomComment } from '@/lib/doomMilestones';
 import { formatReelDate, formatReelTotal } from '@/lib/reelHistory';
 import ReelTracker, { type PersonalStats } from '@/modules/reel-tracker';
 
@@ -30,6 +33,8 @@ export default function TrackerScreen() {
   const { width, fontScale } = useWindowDimensions();
   const compact = width < 360 || fontScale >= 1.35;
   const [reading, setReading] = useState<TrackerReading | null>(null);
+  const [comment, setComment] = useState<DoomComment>();
+  const dismissComment = useCallback(() => setComment(undefined), []);
 
   useFocusEffect(
     useCallback(() => {
@@ -99,12 +104,38 @@ export default function TrackerScreen() {
   const [today, ...history] = reading?.stats?.days ?? [];
   const showTodayCount = today && (reading?.enabled === true || today.count > 0);
   const legacyCount = reading?.stats?.legacyCount ?? 0;
+  const commentDate = showTodayCount ? today.date : undefined;
+  const milestone = showTodayCount ? doomMilestone(today.count) : undefined;
+
+  useFocusEffect(useCallback(() => {
+    let focused = true;
+    function isVisible() {
+      return focused && AppState.currentState !== 'background' && AppState.currentState !== 'inactive';
+    }
+    function check() {
+      if (!commentDate || milestone === undefined || !isVisible()) return;
+      void claimDoomComment(commentDate, milestone, isVisible).then((next) => {
+        if (next && isVisible()) setComment(next);
+      }).catch(() => undefined);
+    }
+    check();
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') check();
+      else dismissComment();
+    });
+    return () => {
+      focused = false;
+      subscription.remove();
+      dismissComment();
+    };
+  }, [commentDate, milestone, dismissComment]));
 
   return (
     <ScrollView
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={styles.content}>
       <View style={[styles.countSection, { borderColor: colors.border, backgroundColor: colors.accentSurface }]}>
+        {comment && <DoomCommentCard remark={comment.remark} onDismiss={dismissComment} />}
         <View style={styles.splitRow}>
           <Text accessibilityRole="header" style={[styles.label, { color: colors.text }]}>
             Reels today
