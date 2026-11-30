@@ -66,7 +66,6 @@ export default function GroupsScreen() {
               <GroupMessage>Create a private group or use an invite code to compare daily Reel counts with friends.</GroupMessage>
             </View>
           )}
-          {(!selected || form) && <DoomSpot name="/leaderboard" style={styles.doom} />}
           {Platform.OS !== 'android' && <GroupMessage>Reel totals sync from Android devices.</GroupMessage>}
           <GroupPicker groups={groups} selectedId={selected?.id} disabled={busy}
             onSelect={(id) => {
@@ -101,6 +100,7 @@ export default function GroupsScreen() {
               <GroupButton title="Join with code" onPress={() => openForm('join')} />
             </View>
           )}
+          {(!selected || form) && <DoomSpot name="/leaderboard" style={styles.doom} />}
         </>
       )}
     </ScrollView>
