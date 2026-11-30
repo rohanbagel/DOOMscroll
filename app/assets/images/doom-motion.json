@@ -1,0 +1,99 @@
+{
+  "columns": 12,
+  "width": 160,
+  "height": 120,
+  "atlasWidth": 1920,
+  "atlasHeight": 2640,
+  "rest": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "rise": [
+    [
+      {
+        "start": 4,
+        "count": 15
+      },
+      {
+        "start": 19,
+        "count": 15
+      },
+      {
+        "start": 34,
+        "count": 15
+      },
+      {
+        "start": 49,
+        "count": 15
+      }
+    ],
+    [
+      {
+        "start": 130,
+        "count": 15
+      },
+      {
+        "start": 145,
+        "count": 15
+      },
+      {
+        "start": 160,
+        "count": 15
+      },
+      {
+        "start": 175,
+        "count": 15
+      }
+    ]
+  ],
+  "haul": [
+    {
+      "start": 64,
+      "count": 22
+    },
+    {
+      "start": 190,
+      "count": 22
+    }
+  ],
+  "park": [
+    [
+      {
+        "start": 86,
+        "count": 11
+      },
+      {
+        "start": 97,
+        "count": 11
+      },
+      {
+        "start": 108,
+        "count": 11
+      },
+      {
+        "start": 119,
+        "count": 11
+      }
+    ],
+    [
+      {
+        "start": 212,
+        "count": 11
+      },
+      {
+        "start": 223,
+        "count": 11
+      },
+      {
+        "start": 234,
+        "count": 11
+      },
+      {
+        "start": 245,
+        "count": 11
+      }
+    ]
+  ]
+}
