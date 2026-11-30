@@ -98,6 +98,7 @@ export function DoomMotionProvider({ children }: { children: ReactNode }) {
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
   const active = useRef(false);
   const reducedMotion = useRef(true);
+  const screenReader = useRef(true);
   const [artReady, setArtReady] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [movingFrom, setMovingFrom] = useState<string | null>(null);
@@ -117,10 +118,19 @@ export function DoomMotionProvider({ children }: { children: ReactNode }) {
     void AccessibilityInfo.isReduceMotionEnabled().then((enabled) => {
       if (mounted && !updated) reducedMotion.current = enabled;
     }).catch(() => undefined);
+    let screenReaderUpdated = false;
+    const screenReaderSubscription = AccessibilityInfo.addEventListener('screenReaderChanged', (enabled) => {
+      screenReaderUpdated = true;
+      screenReader.current = enabled;
+    });
+    void AccessibilityInfo.isScreenReaderEnabled().then((enabled) => {
+      if (mounted && !screenReaderUpdated) screenReader.current = enabled;
+    }).catch(() => undefined);
     const pending = timers.current;
     return () => {
       mounted = false;
       subscription.remove();
+      screenReaderSubscription.remove();
       pending.forEach(clearTimeout);
       pending.clear();
       cancelAnimation(cell);
@@ -204,7 +214,7 @@ export function DoomMotionProvider({ children }: { children: ReactNode }) {
 
   function run(action: () => void, { to, reverse = false }: MotionOptions = {}) {
     if (active.current) return;
-    if (reducedMotion.current || !artReady || Platform.OS === 'web') {
+    if (reducedMotion.current || screenReader.current || !artReady || Platform.OS === 'web') {
       action();
       return;
     }
