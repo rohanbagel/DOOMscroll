@@ -19,6 +19,22 @@ export function accountUsername(session: Session | null) {
     : null;
 }
 
+async function checkSignupConfiguration() {
+  const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
+  const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !key) throw new Error('Private Groups are unavailable in this build.');
+
+  const response = await fetch(`${url.replace(/\/+$/, '')}/auth/v1/settings`, {
+    headers: { apikey: key },
+  }).catch(() => null);
+  if (!response?.ok) throw new Error('Could not reach Groups. Check your connection and try again.');
+  const settings = await response.json();
+  // Unconfirmed internal addresses cannot receive a confirmation link.
+  if (settings.mailer_autoconfirm !== true || settings.disable_signup) {
+    throw new Error('Username accounts are awaiting server configuration.');
+  }
+}
+
 export async function authenticateGroupAccount(
   mode: 'signin' | 'signup',
   username: string,
@@ -35,6 +51,7 @@ export async function authenticateGroupAccount(
     return data.session;
   }
 
+  await checkSignupConfiguration();
   const { data: current, error: sessionError } = await supabase.auth.getSession();
   if (sessionError) throw new Error('Could not load your account. Try again.');
 
