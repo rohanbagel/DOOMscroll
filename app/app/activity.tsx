@@ -70,7 +70,7 @@ export default function ActivityScreen() {
                     {hours.map((count, hour) => (
                       <View key={hour} style={styles.column}>
                         <View style={[styles.bar, {
-                          height: count ? `${(count / peak) * 100}%` : 2,
+                          height: count ? `${Math.max(3, (count / peak) * 100)}%` : 2,
                           backgroundColor: count === peak ? colors.accent : count ? colors.secondaryText : colors.border,
                         }]} />
                       </View>
