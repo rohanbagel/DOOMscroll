@@ -3,6 +3,7 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
+import { radius, touchTarget } from '@/constants/Layout';
 import { DISPLAY_NAME_LIMIT, GROUP_NAME_LIMIT, INVITE_CODE_LENGTH, isValidInviteCode, isValidName } from '@/lib/groups/model';
 
 import { GroupButton, GroupMessage } from './GroupControls';
@@ -26,7 +27,10 @@ export function GroupForm({ mode, onSubmit, onCancel, busy, error }: {
   const fieldStyle = [styles.field, { color: colors.text, borderColor: colors.border }];
 
   return (
-    <View style={[styles.form, { borderColor: colors.border }]}>
+    <View style={[styles.form, { borderColor: colors.border, backgroundColor: colors.accentSurface }]}>
+      <Text accessibilityRole="header" style={[styles.heading, { color: colors.text }]}>
+        {creating ? 'Create a private group' : 'Join a private group'}
+      </Text>
       <Text style={[styles.label, { color: colors.text }]}>Your display name</Text>
       <TextInput
         accessibilityLabel="Your display name"
@@ -69,8 +73,9 @@ export function GroupForm({ mode, onSubmit, onCancel, busy, error }: {
 }
 
 const styles = StyleSheet.create({
-  form: { gap: 10, padding: 16, borderWidth: 1, borderRadius: 12 },
+  form: { gap: 12, padding: 16, borderWidth: 1, borderRadius: radius.panel },
+  heading: { fontSize: 20, fontWeight: '700' },
   label: { fontSize: 14, fontWeight: '600' },
-  field: { minHeight: 48, fontSize: 16, borderWidth: 1, borderRadius: 8, padding: 10 },
+  field: { minHeight: touchTarget, fontSize: 16, borderWidth: 1, borderRadius: radius.field, padding: 12 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 });
