@@ -10,11 +10,11 @@ export function DoomBrand({ centered = false }: { centered?: boolean }) {
     <View style={[styles.wordmark, centered && styles.centered]}>
       <Image
         source={require('../assets/images/doom-logo.png')}
-        style={styles.mark}
+        style={[styles.mark, centered && styles.heroMark]}
         resizeMode="contain"
         accessible={false}
       />
-      <Text accessibilityRole="header" style={[styles.name, { color: colors.text }]}>
+      <Text accessibilityRole="header" style={[styles.name, centered && styles.heroName, { color: colors.text }]}>
         DOOMscroll
       </Text>
     </View>
@@ -25,5 +25,7 @@ const styles = StyleSheet.create({
   wordmark: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   centered: { justifyContent: 'center' },
   mark: { width: 48, height: 48 },
-  name: { fontSize: 23, fontWeight: '700', letterSpacing: -0.6 },
+  heroMark: { width: 56, height: 56 },
+  name: { flexShrink: 1, fontSize: 23, fontWeight: '700', letterSpacing: -0.6 },
+  heroName: { fontSize: 26 },
 });
