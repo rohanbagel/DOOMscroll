@@ -17,6 +17,8 @@ export function ReelHistory({ days }: { days: ReelDay[] }) {
   const { run } = useDoomMotion();
   const week = previousWeek(days);
   const today = days[0];
+  const weekRange = week ? formatWeekRange(week[0].date, week[6].date) : '';
+  const weekTotal = week ? formatReelTotal(week.reduce((total, day) => total + day.count, 0)) : '';
   if (!today) return null;
 
   function openDay(date: string) {
@@ -29,13 +31,15 @@ export function ReelHistory({ days }: { days: ReelDay[] }) {
         <Animated.View layout={LinearTransition.duration(240)}
           style={[styles.panel, { borderColor: colors.border, backgroundColor: colors.accentSurface }]}>
           <Pressable accessibilityRole="button" accessibilityState={{ expanded }}
+            accessibilityLabel={`Previous week, ${weekRange}, ${weekTotal}`}
+            accessibilityHint={expanded ? 'Hides daily totals' : 'Shows daily totals'}
             onPress={() => setExpanded(!expanded)} style={({ pressed }) => [styles.summary, { opacity: pressed ? 0.7 : 1 }]}>
             <View style={styles.copy}>
               <Text style={[styles.label, { color: colors.text }]}>Previous week</Text>
-              <Text style={{ color: colors.secondaryText }}>{formatWeekRange(week[0].date, week[6].date)}</Text>
+              <Text style={{ color: colors.secondaryText }}>{weekRange}</Text>
             </View>
             <Text style={[styles.count, { color: colors.accent }]}>
-              {formatReelTotal(week.reduce((total, day) => total + day.count, 0))}
+              {weekTotal}
             </Text>
             <SymbolView accessible={false}
               name={expanded
