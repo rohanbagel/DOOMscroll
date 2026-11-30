@@ -15,6 +15,7 @@ import { DoomSpot, useDoomMotion } from '@/components/DoomMotion';
 import { ReelHistory } from '@/components/ReelHistory';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
+import { radius } from '@/constants/Layout';
 import { formatReelDate } from '@/lib/reelHistory';
 import ReelTracker, { type PersonalStats } from '@/modules/reel-tracker';
 
@@ -102,7 +103,7 @@ export default function TrackerScreen() {
     <ScrollView
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={styles.content}>
-      <View style={[styles.countSection, { borderColor: colors.border }]}>
+      <View style={[styles.countSection, { borderColor: colors.border, backgroundColor: colors.accentSurface }]}>
         <View style={styles.splitRow}>
           <Text accessibilityRole="header" style={[styles.label, { color: colors.text }]}>
             Reels today
@@ -192,6 +193,7 @@ const styles = StyleSheet.create({
     gap: 24,
   },
   countSection: {
+    borderRadius: radius.panel,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderBottomWidth: StyleSheet.hairlineWidth,
     paddingVertical: 22,
