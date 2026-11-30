@@ -41,7 +41,7 @@ export function TrackingSetup({ onDone, dark }: { onDone: () => void; dark?: boo
       </View>
       {!enabled && available && (
         <Text style={[styles.body, { color: colors.secondaryText }]}>
-          Daily counts stay on this device and sync to any private groups you join.
+          DOOMscroll detects when the full-screen Instagram Reels viewer is open. Hourly activity stays on this device.
         </Text>
       )}
       {openingFailed && (
