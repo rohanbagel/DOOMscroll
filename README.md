@@ -42,8 +42,8 @@ Build and install the app from source. The native Android build includes the Acc
 3. Clone the repository, install dependencies, and select your device when prompted.
 
    ```bash
-   git clone https://github.com/rohanbagel/DOOMscroll.git
-   cd DOOMscroll/app
+   git clone https://github.com/rohanbagel/DOOMscroll-public.git
+   cd DOOMscroll-public/app
    npm ci
    npm run android -- --device
    ```
