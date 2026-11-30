@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { DoomSpot, useDoomMotion } from '@/components/DoomMotion';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
 import { leaveGroup } from '@/lib/groups/api';
@@ -15,6 +16,7 @@ const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', tim
 
 export function GroupDetail({ group, onLeave }: { group: ReelGroup; onLeave: () => void }) {
   const colors = Colors[useColorScheme()];
+  const { run } = useDoomMotion();
   const { scores, date, loading, error, syncFailed, refresh } = useGroupBoard(group.id);
 
   const [confirmLeave, setConfirmLeave] = useState(false);
@@ -37,7 +39,11 @@ export function GroupDetail({ group, onLeave }: { group: ReelGroup; onLeave: () 
 
   return (
     <View style={styles.detail}>
-      <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>{group.name}</Text>
+      <View style={[styles.groupHeading, { borderColor: colors.border }]}>
+        <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>{group.name}</Text>
+        <DoomSpot name="/leaderboard" pose="invite" width={118} />
+      </View>
+      <GroupInvite group={group} />
       <View style={styles.board}>
         <Text accessibilityRole="header" style={[styles.heading, { color: colors.text }]}>Today’s rankings</Text>
         <GroupMessage>{dateFormat.format(new Date(`${date}T00:00:00Z`))} · Phone’s local date</GroupMessage>
@@ -50,19 +56,21 @@ export function GroupDetail({ group, onLeave }: { group: ReelGroup; onLeave: () 
         {scores && scores.length > 0 && <GroupRanking scores={scores} />}
         {scores?.length === 0 && <GroupMessage>No members to display.</GroupMessage>}
       </View>
-      <GroupInvite group={group} />
       {confirmLeave ? (
         <View style={styles.board}>
           <GroupMessage>Leaving removes your shared totals from this group.</GroupMessage>
           {leaveError && <GroupMessage announce>Could not leave the group. Check your connection and retry.</GroupMessage>}
           <View style={styles.leaveActions}>
             <GroupButton title="Confirm leave" onPress={() => void leave()} disabled={leaving} />
-            <GroupButton title="Stay in group" onPress={() => setConfirmLeave(false)} disabled={leaving} />
+            <GroupButton title="Stay in group"
+              onPress={() => run(() => setConfirmLeave(false), { to: '/leaderboard', reverse: true })}
+              disabled={leaving} />
           </View>
         </View>
       ) : (
         <View style={styles.actions}>
-          <GroupButton title="Leave group" onPress={() => setConfirmLeave(true)} />
+          <GroupButton title="Leave group"
+            onPress={() => run(() => setConfirmLeave(true), { to: '/leaderboard' })} />
         </View>
       )}
     </View>
@@ -71,7 +79,8 @@ export function GroupDetail({ group, onLeave }: { group: ReelGroup; onLeave: () 
 
 const styles = StyleSheet.create({
   detail: { gap: 16 },
-  title: { fontSize: 27, fontWeight: '700' },
+  groupHeading: { flexDirection: 'row', alignItems: 'center', gap: 10, borderBottomWidth: StyleSheet.hairlineWidth },
+  title: { flex: 1, fontSize: 27, fontWeight: '700' },
   heading: { fontSize: 20, fontWeight: '700' },
   board: { gap: 8 },
   actions: { alignItems: 'flex-start' },
