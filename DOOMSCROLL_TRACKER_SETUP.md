@@ -67,11 +67,11 @@ Expo prebuild registers the Android accessibility service and its XML metadata t
 Skip this section if you only want personal tracking.
 
 1. Create or open a DOOMscroll project in the [Supabase dashboard](https://supabase.com/dashboard).
-2. Enable **Allow anonymous sign-ins** in the project's Authentication settings.
-3. Apply the [private groups migration](supabase/migrations/20261129000000_create_private_groups.sql) using the SQL Editor or your linked Supabase CLI migration workflow. The original leaderboard migration remains in the migration history.
+2. Follow the [README’s Supabase authentication settings](README.md#set-up-private-groups). Personal counts and DOOM commentary are available without signing in. Group creation and joining require a username and password.
+3. Apply the pending [migrations](supabase/migrations) in filename order using the SQL Editor or your linked Supabase CLI workflow. On an existing DOOMscroll project that already has Private Groups, apply the three `20261201` migrations only. The catalog table allows clients to read enabled remarks. Manage remarks in the dashboard using an admin account.
 4. Copy [app/.env.example](app/.env.example) to `app/.env.local`. Set the project URL and publishable key from Supabase, then restart Expo to load those values. Use the publishable key because Expo bundles `EXPO_PUBLIC_` values with the app.
 
-Open **Groups**, choose **Create group** or **Join with code**, and enter a display name. Group members see that name and daily Reel totals from Android for the displayed date. The leaderboard uses the phone's local calendar date. Group membership is tied to the app session. If that session is lost, use the invite code to rejoin.
+Open **Groups**, choose **Create group** or **Join with code**, and sign in or create a username account. Group members see the username for new memberships and daily Reel totals from Android for the displayed date. The leaderboard uses the phone's local calendar date. If you have an active anonymous session, creating a username account upgrades it in place. The app keeps personal history and the local commentary preference on the device.
 
 ---
 

@@ -6,6 +6,8 @@ DOOMscroll is an Android app that counts the full-screen Instagram Reels you wat
 
 **Meet DOOM**, the possum who cheers you on as you build better scrolling habits on Instagram.
 
+DOOM has 372 sarcastic remarks tied to daily Reel milestones, with new lines through 2,000 and a rotating pool beyond that. His comment card closes with **X** or fades after five seconds. You can turn off **DOOM’s commentary** in Settings.
+
 ## What you can do
 
 - **See today's Reel count.** With tracking enabled, DOOMscroll registers a Reel when it can confirm that a distinct page in Instagram's full-screen Reels viewer has stayed visible for at least two seconds. Quick skips are excluded.
@@ -57,11 +59,11 @@ See the [Android setup and verification guide](DOOMSCROLL_TRACKER_SETUP.md) for 
 
 ## Set up Private Groups
 
-Supabase is optional. It provides anonymous app sessions, invite codes, group membership, and daily totals for rankings. Everyone in a group needs a build connected to the same Supabase project.
+Supabase is optional for personal use. It stores invite codes, group membership, and daily leaderboard totals. It also hosts DOOM’s comment catalog. The app includes a built-in copy for offline use and uses the Reel count locally to pick a line.
 
 1. Create a project in the [Supabase dashboard](https://supabase.com/dashboard).
-2. Enable **Allow anonymous sign-ins** in Authentication. This lets people join a group without entering an email address or password.
-3. Apply the [Private Groups migration](supabase/migrations/20261129000000_create_private_groups.sql) in the SQL Editor. It creates the tables and functions and enables row-level security.
+2. On the dedicated DOOMscroll project, enable email/password authentication and allow new users to sign up. Turn off **Confirm email** because DOOMscroll translates usernames into internal addresses that have no inbox. For upgrades from existing anonymous sessions, turn off **Secure email change** as well. New anonymous sign-ins can be disabled after the new app is deployed.
+3. Apply the pending files in [supabase/migrations](supabase/migrations) in filename order. The migrations create the group and comment tables, enforce account requirements for creating or joining groups, and enable row-level security. Apply each migration once.
 4. Copy [`app/.env.example`](app/.env.example) to `app/.env.local` and fill in the project's URL and public publishable key. Expo bundles these public values with the app, so keep database passwords and service-role keys out of this file.
 
    ```dotenv
@@ -69,9 +71,9 @@ Supabase is optional. It provides anonymous app sessions, invite codes, group me
    EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_YOUR_KEY
    ```
 
-5. Restart Expo and reload the local build so it picks up the new values. Open **Groups**, then choose **Create group** or **Join with code** and enter your display name. Use **Share invite** to invite friends and **Refresh rankings** to update the board.
+5. Restart Expo and reload the local build so it picks up the new values. Open **Groups**, then choose **Create group** or **Join with code**. Sign in or create an account with a username and password to continue. Use **Share invite** to invite friends and **Refresh rankings** to update the board.
 
-Rankings use the phone's local date. If you lose your anonymous session, use the invite code to rejoin.
+Rankings use the phone's local date. If you already joined using an anonymous session, choose **Create account** while that session is still active to keep your group memberships and shared totals. Store your password in a password manager. Username accounts currently have no password reset.
 
 ## Privacy
 
