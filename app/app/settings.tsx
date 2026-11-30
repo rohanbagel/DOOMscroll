@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ActionButton } from '@/components/ActionButton';
@@ -7,6 +8,7 @@ import { DoomSpot, useDoomMotion, useDoomStackBack } from '@/components/DoomMoti
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
 import { radius } from '@/constants/Layout';
+import { commentaryEnabled, setCommentaryEnabled } from '@/lib/doomCommentary';
 import { useTrackingAccess } from '@/lib/useTrackingAccess';
 
 export default function SettingsScreen() {
@@ -14,6 +16,32 @@ export default function SettingsScreen() {
   const { run } = useDoomMotion();
   useDoomStackBack();
   const { available, enabled, status, unavailable, open, openingFailed } = useTrackingAccess();
+  const [remarks, setRemarks] = useState<boolean>();
+  const [savingRemarks, setSavingRemarks] = useState(false);
+  const [remarksError, setRemarksError] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+    void commentaryEnabled().then((value) => {
+      if (mounted) setRemarks(value);
+    }).catch(() => {
+      if (mounted) setRemarksError(true);
+    });
+    return () => { mounted = false; };
+  }, []);
+
+  async function changeRemarks(value: boolean) {
+    setSavingRemarks(true);
+    setRemarksError(false);
+    try {
+      await setCommentaryEnabled(value);
+      setRemarks(value);
+    } catch {
+      setRemarksError(true);
+    } finally {
+      setSavingRemarks(false);
+    }
+  }
 
   return (
     <SafeAreaView edges={['left', 'right', 'bottom']} style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -33,6 +61,17 @@ export default function SettingsScreen() {
               Couldn’t open Android Settings. Try again or open Accessibility from the Settings app.
             </Text>
           )}
+        </View>
+        <View style={[styles.section, { borderColor: colors.border }]}>
+          <View style={styles.settingRow}>
+            <Text style={[styles.settingTitle, { color: colors.text }]}>DOOM’s commentary</Text>
+            <Switch accessibilityLabel="DOOM’s commentary" value={remarks ?? true}
+              disabled={savingRemarks || remarks === undefined}
+              onValueChange={(value) => void changeRemarks(value)} />
+          </View>
+          {remarksError && <Text accessibilityLiveRegion="polite" style={{ color: colors.text }}>
+            Could not update commentary settings.
+          </Text>}
         </View>
         <View style={[styles.section, { borderColor: colors.border }]}>
           <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>Privacy</Text>
@@ -57,5 +96,7 @@ const styles = StyleSheet.create({
   section: { borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.panel, padding: 20, gap: 10 },
   title: { fontSize: 23, fontWeight: '800' },
   status: { fontSize: 17, fontWeight: '700' },
+  settingRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  settingTitle: { flex: 1, fontSize: 17, fontWeight: '700' },
   body: { fontSize: 16, lineHeight: 24 },
 });
