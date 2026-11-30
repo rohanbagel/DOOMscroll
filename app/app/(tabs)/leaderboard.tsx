@@ -86,7 +86,7 @@ export default function GroupsScreen() {
             </Animated.View>
           )}
           {error && (
-            <View style={styles.status}>
+            <View style={[styles.status, { backgroundColor: colors.accentSurface }]}>
               <GroupMessage announce>{error}</GroupMessage>
               <GroupButton title="Retry loading groups" disabled={loading || busy} onPress={() => void refresh()} />
             </View>
@@ -120,6 +120,6 @@ const styles = StyleSheet.create({
   empty: { padding: 20, borderRadius: radius.panel, borderWidth: StyleSheet.hairlineWidth, gap: 8 },
   title: { fontSize: 28, fontWeight: '800', letterSpacing: -0.5 },
   doom: { alignSelf: 'flex-end' },
-  status: { alignItems: 'flex-start', gap: 8 },
+  status: { alignItems: 'flex-start', padding: 16, gap: 8, borderRadius: radius.panel },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 });
