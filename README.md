@@ -1,0 +1,78 @@
+# DOOMscroll
+
+<img src="app/assets/images/doom-logo.png" alt="DOOMscroll's possum logo" width="150">
+
+DOOMscroll is an Android app that counts the full-screen Instagram Reels you watch. See how much you scroll today, look back at last week, or compare daily counts with friends in an invite-only group. Personal tracking works offline and requires no account.
+
+## What you can do
+
+- **See today's Reel count.** With tracking enabled, DOOMscroll registers a Reel when it can confirm that a distinct page in Instagram's full-screen Reels viewer has stayed visible for at least two seconds. Quick skips are excluded.
+- **Review last week.** Expand **Previous week** on Today for the total from the last completed Monday through Sunday and a breakdown for all seven days. Tap a day to open its hourly activity.
+- **Find your busiest hours.** Open **Hourly activity** from Today or the weekly breakdown to see a 24-hour chart, the busiest hour, and exact hourly counts where available. Older totals are preserved even if they predate hourly tracking.
+- **Compare with friends.** Create a private group or join with an invite code, choose a display name, and share the invite. You can switch between your groups, refresh today's rankings, or leave a group. The fewest Reels rank first. A member whose count has yet to sync appears as **Waiting for sync**.
+- **Manage tracking access.** The welcome screen lets you set up tracking or explore first. You can check the current permission in **Settings** and turn tracking off at any time in Android Accessibility settings.
+- **Use your device preferences.** The interface follows Android's light or dark theme, supports larger system text, and respects reduced motion for the possum transitions.
+
+## App previews
+
+These stills from the design review show the main flows in Light and After Hours. Counts, names, and invite codes in the previews are examples.
+
+<p>
+  <img src="docs/images/light-welcome.png" alt="Light mode welcome screen with the possum mascot and tracking setup button" width="23%">
+  <img src="docs/images/light-setup.png" alt="Light mode Android Accessibility setup screen" width="23%">
+  <img src="docs/images/light-week.png" alt="Light mode Today screen with the previous week expanded into daily totals" width="23%">
+  <img src="docs/images/light-hourly.png" alt="Light mode hourly activity chart and busiest hour" width="23%">
+</p>
+<p>
+  <img src="docs/images/after-hours-today.png" alt="After Hours Today screen with the daily Reel count" width="23%">
+  <img src="docs/images/after-hours-hourly.png" alt="After Hours hourly activity chart and per-hour counts" width="23%">
+  <img src="docs/images/after-hours-settings.png" alt="After Hours Settings screen with tracking status and privacy details" width="23%">
+</p>
+
+## Install on Android
+
+Build and install the app from source. The native Android build includes the Accessibility service that powers tracking. Expo Go, iOS, and web cannot run that service.
+
+1. Install Node.js 22 LTS (22.13 or later), JDK 17, and Android Studio. In Android Studio's SDK Manager, install Android SDK Platform 37, Build-Tools 37.0.0, NDK 27.1.12297006, and the Android SDK Command-line Tools. Set `ANDROID_HOME` to the SDK directory.
+2. Start an Android emulator or connect an Android phone with USB debugging enabled. Use a phone with Instagram installed to try live tracking.
+3. Clone the repository, install dependencies, and select your device when prompted.
+
+   ```bash
+   git clone https://github.com/rohanbagel/DOOMscroll.git
+   cd DOOMscroll/app
+   npm ci
+   npm run android -- --device
+   ```
+
+See the [Android setup and verification guide](DOOMSCROLL_TRACKER_SETUP.md) for native build details, Windows emulator troubleshooting, and test commands.
+
+## Start tracking
+
+1. Open DOOMscroll and tap **Set up tracking** from the welcome screen or **Today**.
+2. Tap **Open Android Settings**. Under the installed Accessibility services, select **DOOMscroll** and enable it.
+3. Return to DOOMscroll and confirm that **Tracking is on**. Tap **Continue** if prompted.
+4. Open Instagram's full-screen Reels viewer and watch a Reel for at least two seconds. Return to **Today** to check your count. For a breakdown, open **Hourly activity** or select a date under **Previous week**.
+
+## Set up Private Groups
+
+Supabase is optional. It provides anonymous app sessions, invite codes, group membership, and daily totals for rankings. Everyone in a group needs a build connected to the same Supabase project.
+
+1. Create a project in the [Supabase dashboard](https://supabase.com/dashboard).
+2. Enable **Allow anonymous sign-ins** in Authentication. This lets people join a group without entering an email address or password.
+3. Apply the [Private Groups migration](supabase/migrations/20261129000000_create_private_groups.sql) in the SQL Editor. It creates the tables and functions and enables row-level security.
+4. Copy [`app/.env.example`](app/.env.example) to `app/.env.local` and fill in the project's URL and public publishable key. Expo bundles these public values with the app, so keep database passwords and service-role keys out of this file.
+
+   ```dotenv
+   EXPO_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+   EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_YOUR_KEY
+   ```
+
+5. Restart Expo and reload the local build so it picks up the new values. Open **Groups**, then choose **Create group** or **Join with code** and enter your display name. Use **Share invite** to invite friends and **Refresh rankings** to update the board.
+
+Rankings use the phone's local date. If you lose your anonymous session, use the invite code to rejoin.
+
+## Privacy
+
+The Android Accessibility service uses Instagram's window, view, and page-position metadata to detect the full-screen Reels viewer. It does not read captions, usernames, comments, or messages. Your hours and personal history are stored on your device. When you join a private group, its members can see your display name and synced daily totals. Leaving a group removes your shared totals from that group.
+
+DOOMscroll is built with Expo, React Native, TypeScript, and a Kotlin Android tracking module.
