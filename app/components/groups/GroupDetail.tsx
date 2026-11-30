@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { DoomSpot, useDoomMotion } from '@/components/DoomMotion';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
+import { radius } from '@/constants/Layout';
 import { leaveGroup } from '@/lib/groups/api';
 import type { ReelGroup } from '@/lib/groups/model';
 import { useGroupBoard } from '@/lib/groups/useGroupBoard';
@@ -48,8 +49,11 @@ export function GroupDetail({ group, onLeave }: { group: ReelGroup; onLeave: () 
         <Text accessibilityRole="header" style={[styles.heading, { color: colors.text }]}>Today’s rankings</Text>
         <GroupMessage>{dateFormat.format(new Date(`${date}T00:00:00Z`))} · Phone’s local date</GroupMessage>
         {loading && <GroupMessage announce>Refreshing rankings…</GroupMessage>}
-        {error && <GroupMessage announce>{error}</GroupMessage>}
-        {syncFailed && !error && <GroupMessage announce>Your count could not sync. Refresh to try again.</GroupMessage>}
+        {(error || syncFailed) && (
+          <View style={[styles.notice, { backgroundColor: colors.accentSurface }]}>
+            <GroupMessage announce>{error || 'Your count could not sync. Refresh to try again.'}</GroupMessage>
+          </View>
+        )}
         <View style={styles.actions}>
           <GroupButton title="Refresh rankings" disabled={loading} onPress={() => void refresh()} />
         </View>
@@ -83,6 +87,7 @@ const styles = StyleSheet.create({
   title: { flex: 1, fontSize: 27, fontWeight: '700' },
   heading: { fontSize: 20, fontWeight: '700' },
   board: { gap: 8 },
+  notice: { padding: 12, borderRadius: radius.field },
   actions: { alignItems: 'flex-start' },
   leaveActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 });
