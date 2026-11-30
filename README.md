@@ -4,6 +4,8 @@
 
 DOOMscroll is an Android app that counts the full-screen Instagram Reels you watch. See how much you scroll today, look back at last week, or compare daily counts with friends in an invite-only group. Personal tracking works offline and requires no account.
 
+**Meet DOOM**, the possum who cheers you on as you build better scrolling habits on Instagram.
+
 ## What you can do
 
 - **See today's Reel count.** With tracking enabled, DOOMscroll registers a Reel when it can confirm that a distinct page in Instagram's full-screen Reels viewer has stayed visible for at least two seconds. Quick skips are excluded.
