@@ -41,7 +41,9 @@ export default function ActivityScreen() {
   const hours = currentDay?.hours;
   const peak = hours ? Math.max(...hours) : 0;
   const recorded = hours?.reduce((sum, count) => sum + count, 0) ?? 0;
-  const busiest = hours?.map((count, hour) => count === peak ? hour : -1).filter((hour) => hour !== -1) ?? [];
+  const busiest = peak > 0
+    ? hours?.flatMap((count, hour) => count === peak ? [hour] : []) ?? []
+    : [];
 
   return (
     <SafeAreaView edges={['left', 'right', 'bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
@@ -51,7 +53,7 @@ export default function ActivityScreen() {
             <Text accessibilityRole="header" style={[styles.date, { color: colors.text }]}>{formatReelDate(currentDay.date)}</Text>
             <View style={[styles.panel, { borderColor: colors.border }]}>
               <Text style={[styles.total, { color: colors.text }]}>{formatReelTotal(currentDay.count)}</Text>
-              {busiest.length > 0 && peak > 0 && (
+              {busiest.length > 0 && (
                 <Text style={[styles.body, { color: colors.text }]}>
                   {busiest.length === 1
                     ? `Most active: ${hourRange(busiest[0])}`
