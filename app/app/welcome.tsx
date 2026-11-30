@@ -20,7 +20,10 @@ export default function WelcomeScreen() {
   const [setup, setSetup] = useState(false);
   const colors = Colors[useColorScheme()];
   const { run } = useDoomMotion();
-  useDoomBack(setup ? () => run(() => setSetup(false), { to: '/welcome', reverse: true }) : null);
+  function returnToWelcome() {
+    run(() => setSetup(false), { to: '/welcome', reverse: true });
+  }
+  useDoomBack(setup ? returnToWelcome : null);
 
   function enterApp() {
     const groups = next === 'groups';
@@ -35,7 +38,10 @@ export default function WelcomeScreen() {
       <ScrollView contentContainerStyle={[styles.content, setup && styles.setupContent]}>
         <DoomBrand centered />
         {setup ? (
-          <TrackingSetup onDone={enterApp} />
+          <>
+            <TrackingSetup onDone={enterApp} />
+            <ActionButton title="Back to welcome" quiet onPress={returnToWelcome} />
+          </>
         ) : (
           <>
             <View style={styles.hero}>
