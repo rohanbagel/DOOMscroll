@@ -61,9 +61,14 @@ See the [Android setup and verification guide](DOOMSCROLL_TRACKER_SETUP.md) for 
 
 Supabase is optional for personal use. It stores invite codes, group membership, and daily leaderboard totals. It also hosts DOOM’s comment catalog. The app includes a built-in copy for offline use and uses the Reel count locally to pick a line.
 
-1. Create a project in the [Supabase dashboard](https://supabase.com/dashboard).
-2. On the dedicated DOOMscroll project, enable email/password authentication and allow new users to sign up. Turn off **Confirm email** because DOOMscroll translates usernames into internal addresses that have no inbox. For upgrades from existing anonymous sessions, turn off **Secure email change** as well. New anonymous sign-ins can be disabled after the new app is deployed.
-3. Apply the pending files in [supabase/migrations](supabase/migrations) in filename order. The migrations create the group and comment tables, enforce account requirements for creating or joining groups, and enable row-level security. Apply each migration once.
+1. Open your dedicated DOOMscroll project in the [Supabase dashboard](https://supabase.com/dashboard), or create one if you are starting fresh.
+2. Under **Authentication → Sign In / Providers**, enable the **Email** provider and allow new users to sign up. Turn off **Confirm email** because DOOMscroll translates usernames into internal addresses that have no inbox. To let existing anonymous members upgrade in place, also turn off **Secure email change**. You can disable new anonymous sign-ins after deploying the updated app.
+3. In **SQL Editor → New query**, paste and run the complete contents of each pending migration, one file at a time. For a fresh project, run the [original leaderboard](supabase/migrations/20261125000000_create_leaderboard.sql) and [Private Groups](supabase/migrations/20261129000000_create_private_groups.sql) migrations first. If Private Groups already works on your hosted project, start with the three files below. Run each migration once, in this order:
+
+   1. [Create the DOOM comments table](supabase/migrations/20261201000000_create_doom_comments.sql). This enables row-level security and allows the app to read enabled remarks.
+   2. [Seed DOOM’s remarks](supabase/migrations/20261201000001_seed_doom_comments.sql). This loads the initial 372 lines.
+   3. [Require username accounts for Groups](supabase/migrations/20261201000002_require_group_accounts.sql). This makes the database enforce the account requirement for creating or joining a group.
+
 4. Copy [`app/.env.example`](app/.env.example) to `app/.env.local` and fill in the project's URL and public publishable key. Expo bundles these public values with the app, so keep database passwords and service-role keys out of this file.
 
    ```dotenv
