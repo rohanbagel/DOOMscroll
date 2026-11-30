@@ -16,7 +16,7 @@ import { ReelHistory } from '@/components/ReelHistory';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
 import { radius } from '@/constants/Layout';
-import { formatReelDate } from '@/lib/reelHistory';
+import { formatReelDate, formatReelTotal } from '@/lib/reelHistory';
 import ReelTracker, { type PersonalStats } from '@/modules/reel-tracker';
 
 type TrackerReading = {
@@ -117,7 +117,7 @@ export default function TrackerScreen() {
         </View>
         <View style={[styles.countRow, compact && styles.compactCountRow]}>
           <Text
-            accessibilityLabel={showTodayCount ? undefined : 'Reel count unavailable'}
+            accessibilityLabel={showTodayCount ? formatReelTotal(today.count) : 'Reel count unavailable'}
             style={[styles.count, { color: colors.text }]}>
             {showTodayCount ? today.count.toLocaleString() : '—'}
           </Text>
