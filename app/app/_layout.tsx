@@ -1,9 +1,12 @@
 import { useFonts } from 'expo-font';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, router } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { SymbolView } from 'expo-symbols';
 import { useEffect } from 'react';
+import { Pressable } from 'react-native';
 import 'react-native-reanimated';
 
+import { DoomMotionProvider, useDoomMotion } from '@/components/DoomMotion';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
 import { WelcomeProvider } from '@/lib/welcome';
@@ -60,18 +63,38 @@ function RootLayoutNav() {
       border: colors.border,
       primary: colors.accent,
     } }}>
-      <Stack screenOptions={{
-        contentStyle: { backgroundColor: colors.background },
-        headerShadowVisible: false,
-        statusBarStyle: colorScheme === 'dark' ? 'light' : 'dark',
-      }}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="welcome" options={{ headerShown: false, statusBarStyle: 'light' }} />
-        <Stack.Screen name="tracking-setup" options={{ title: 'Tracking setup' }} />
-        <Stack.Screen name="settings" options={{ title: 'Settings' }} />
-        <Stack.Screen name="activity" options={{ title: 'Hourly activity' }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
-      </Stack>
+      <DoomMotionProvider>
+        <Stack screenOptions={{
+          contentStyle: { backgroundColor: colors.background },
+          headerStyle: { backgroundColor: colors.background },
+          headerTintColor: colors.text,
+          headerShadowVisible: false,
+          statusBarStyle: colorScheme === 'dark' ? 'light' : 'dark',
+          animation: 'slide_from_right',
+          headerLeft: ({ canGoBack }) => canGoBack ? <BackButton /> : null,
+        }}>
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="welcome" options={{ headerShown: false }} />
+          <Stack.Screen name="tracking-setup" options={{ title: 'Tracking setup' }} />
+          <Stack.Screen name="settings" options={{ title: 'Settings' }} />
+          <Stack.Screen name="activity" options={{ title: 'Hourly activity' }} />
+          <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
+        </Stack>
+      </DoomMotionProvider>
     </ThemeProvider>
+  );
+}
+
+function BackButton() {
+  const colors = Colors[useColorScheme()];
+  const { run } = useDoomMotion();
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel="Back"
+      hitSlop={6}
+      style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}
+      onPress={() => run(() => router.back(), { reverse: true })}>
+      <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }}
+        tintColor={colors.text} size={21} />
+    </Pressable>
   );
 }
