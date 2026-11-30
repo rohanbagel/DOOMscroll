@@ -17,6 +17,7 @@ type Motion = {
   run: (action: () => void, options?: MotionOptions) => void;
   register: (name: string, view: NativeView, pose: number) => () => void;
   playing: boolean;
+  movingFrom: string | null;
 };
 
 const Context = createContext<Motion | null>(null);
@@ -54,7 +55,7 @@ export function DoomSpot({ name, pose = 'seated', width = 132, style }: {
   width?: number;
   style?: ViewStyle;
 }) {
-  const { register, playing } = useDoomMotion();
+  const { register, playing, movingFrom } = useDoomMotion();
   const view = useRef<NativeView>(null);
   const scale = width / atlas.width;
   const index = poses[pose];
@@ -71,7 +72,7 @@ export function DoomSpot({ name, pose = 'seated', width = 132, style }: {
       pointerEvents="none"
       importantForAccessibility="no-hide-descendants"
       accessibilityElementsHidden
-      style={[styles.spot, { width, height: width / frameRatio, opacity: playing ? 0 : 1 }, style]}>
+      style={[styles.spot, { width, height: width / frameRatio, opacity: playing && movingFrom === name ? 0 : 1 }, style]}>
       <Image
         source={artwork}
         resizeMode="stretch"
@@ -99,6 +100,7 @@ export function DoomMotionProvider({ children }: { children: ReactNode }) {
   const reducedMotion = useRef(true);
   const [artReady, setArtReady] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const [movingFrom, setMovingFrom] = useState<string | null>(null);
   const cell = useSharedValue(0);
   const x = useSharedValue(0);
   const y = useSharedValue(0);
@@ -197,6 +199,7 @@ export function DoomMotionProvider({ children }: { children: ReactNode }) {
     opacity.set(0);
     active.current = false;
     setPlaying(false);
+    setMovingFrom(null);
   }
 
   function run(action: () => void, { to, reverse = false }: MotionOptions = {}) {
@@ -213,6 +216,7 @@ export function DoomMotionProvider({ children }: { children: ReactNode }) {
       const rise = 650;
       const haul = 1050;
       const park = 510;
+      setMovingFrom(origin);
       setPlaying(true);
       cell.set(atlas.rest[start.pose]);
       x.set(start.x + (start.width - atlas.width) / 2);
@@ -234,6 +238,7 @@ export function DoomMotionProvider({ children }: { children: ReactNode }) {
           }
           later(() => {
             locate(to ?? path.current, (landing) => {
+              setMovingFrom(to ?? path.current);
               move(landing, 495);
               later(() => {
                 strip(atlas.park[direction][landing.pose], park);
@@ -261,7 +266,7 @@ export function DoomMotionProvider({ children }: { children: ReactNode }) {
   });
 
   return (
-    <Context.Provider value={{ run, register, playing }}>
+    <Context.Provider value={{ run, register, playing, movingFrom }}>
       <View ref={root} collapsable={false} style={styles.root}>
         {children}
         <Animated.View
