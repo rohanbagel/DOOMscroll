@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
+import { radius, spacing, touchTarget } from '@/constants/Layout';
 
 export function ActionButton({ title, onPress, disabled, primary, quiet, dark }: {
   title: string;
@@ -34,12 +35,12 @@ export function ActionButton({ title, onPress, disabled, primary, quiet, dark }:
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: 48,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
+    minHeight: touchTarget,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
     justifyContent: 'center',
     borderWidth: 1,
-    borderRadius: 14,
+    borderRadius: radius.button,
   },
   label: { fontSize: 16, fontWeight: '700', textAlign: 'center' },
 });
