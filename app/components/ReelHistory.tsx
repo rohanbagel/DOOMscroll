@@ -7,6 +7,7 @@ import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanim
 import { useDoomMotion } from '@/components/DoomMotion';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
+import { radius } from '@/constants/Layout';
 import { formatReelDate, formatReelTotal, formatWeekRange, previousWeek } from '@/lib/reelHistory';
 import type { ReelDay } from '@/modules/reel-tracker';
 
@@ -25,7 +26,8 @@ export function ReelHistory({ days }: { days: ReelDay[] }) {
   return (
     <View style={styles.section}>
       {week && (
-        <Animated.View layout={LinearTransition.duration(240)} style={[styles.panel, { borderColor: colors.border }]}>
+        <Animated.View layout={LinearTransition.duration(240)}
+          style={[styles.panel, { borderColor: colors.border, backgroundColor: colors.accentSurface }]}>
           <Pressable accessibilityRole="button" accessibilityState={{ expanded }}
             onPress={() => setExpanded(!expanded)} style={({ pressed }) => [styles.summary, { opacity: pressed ? 0.7 : 1 }]}>
             <View style={styles.copy}>
@@ -73,7 +75,7 @@ export function ReelHistory({ days }: { days: ReelDay[] }) {
 
 const styles = StyleSheet.create({
   section: { gap: 12 },
-  panel: { borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth },
+  panel: { borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.panel },
   summary: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 64, padding: 14 },
   copy: { flex: 1, gap: 4 },
   label: { fontSize: 17, fontWeight: '700' },
