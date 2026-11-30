@@ -48,7 +48,7 @@ export function GroupDetail({ group, onLeave }: { group: ReelGroup; onLeave: () 
       <View style={styles.board}>
         <Text accessibilityRole="header" style={[styles.heading, { color: colors.text }]}>Today’s rankings</Text>
         <GroupMessage>{dateFormat.format(new Date(`${date}T00:00:00Z`))} · Phone’s local date</GroupMessage>
-        {loading && <GroupMessage announce>Refreshing rankings…</GroupMessage>}
+        {loading && <GroupMessage announce>{scores ? 'Refreshing rankings…' : 'Loading rankings…'}</GroupMessage>}
         {(error || syncFailed) && (
           <View style={[styles.notice, { backgroundColor: colors.accentSurface }]}>
             <GroupMessage announce>{error || 'Your count could not sync. Refresh to try again.'}</GroupMessage>
