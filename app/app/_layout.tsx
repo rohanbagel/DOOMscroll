@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 import { Pressable } from 'react-native';
 import 'react-native-reanimated';
 
+import { AppearanceProvider } from '@/components/AppearanceProvider';
 import { DoomMotionProvider, useDoomMotion } from '@/components/DoomMotion';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
@@ -39,9 +40,11 @@ export default function RootLayout() {
   }
 
   return (
-    <WelcomeProvider>
-      <RootLayoutNav />
-    </WelcomeProvider>
+    <AppearanceProvider>
+      <WelcomeProvider>
+        <RootLayoutNav />
+      </WelcomeProvider>
+    </AppearanceProvider>
   );
 }
 
