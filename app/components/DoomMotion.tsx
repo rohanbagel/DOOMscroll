@@ -10,6 +10,7 @@ import { DoomVector, DoomVectorJourney, type DoomPose } from './DoomVector';
 const artwork = require('../assets/images/doom-motion.png');
 const poses = { phone: 0, seated: 1, chart: 2, invite: 3 };
 const poseNames = ['phone', 'seated', 'chart', 'invite'] as const;
+const vectorMotionEnabled = process.env.EXPO_PUBLIC_DOOM_VECTOR_MOTION === '1';
 const frameRatio = atlas.width / atlas.height;
 const restTopFraction = 40 / atlas.width;
 type Landing = { x: number; y: number; width: number; pose: number };
@@ -231,7 +232,7 @@ export function DoomMotionProvider({ children }: { children: ReactNode }) {
     active.current = true;
     const origin = path.current;
     const direction = reverse ? 0 : 1;
-    const useVector = origin === '/' && to === '/activity' && !reverse;
+    const useVector = vectorMotionEnabled && origin === '/' && to === '/activity' && !reverse;
     locate(origin, (start) => {
       const rise = 650;
       const haul = 1050;
