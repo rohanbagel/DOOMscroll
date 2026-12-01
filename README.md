@@ -2,25 +2,25 @@
 
 <img src="app/assets/images/doom-logo.png" alt="DOOMscroll's possum logo" width="150">
 
-DOOMscroll is an Android app that counts the full-screen Instagram Reels you watch. See how much you scroll today, look back at last week, or compare daily counts with friends in an invite-only group. Personal tracking works offline and requires no account.
+DOOMscroll is an Android app that counts the full-screen Instagram Reels you watch. Check your count for today, inspect hourly and weekly breakdowns, or compare daily totals with friends in invite-only private groups. Personal tracking works offline and requires no account.
 
-**Meet DOOM**, the possum who cheers you on as you build better scrolling habits on Instagram.
+**Meet DOOM**, the possum who cheers you on (and roasts you) as you build better scrolling habits on Instagram.
 
-DOOM has 372 sarcastic remarks tied to daily Reel milestones, with new lines through 2,000 and a rotating pool beyond that. His comment card closes with **X** or fades after five seconds. You can turn off **DOOM’s commentary** in Settings.
+DOOM comes with 372 sarcastic remarks tied to daily Reel milestones—starting from `0` and `1` through `2,000`, with a rotating pool at `2,100+`—while avoiding repeats and automatically pulling any new remarks when Supabase is configured. His comment card closes with **×** or fades after five seconds (respecting Android's recommended accessibility timeout), and you can toggle **DOOM’s commentary** off in **Settings**.
 
-## What you can do
+## What the app does
 
-- **See today's Reel count.** With tracking enabled, DOOMscroll registers a Reel when it can confirm that a distinct page in Instagram's full-screen Reels viewer has stayed visible for at least two seconds. Quick skips are excluded.
-- **Review last week.** Expand **Previous week** on Today for the total from the last completed Monday through Sunday and a breakdown for all seven days. Tap a day to open its hourly activity.
-- **Find your busiest hours.** Open **Hourly activity** from Today or the weekly breakdown to see a 24-hour chart, the busiest hour, and exact hourly counts where available. Older totals are preserved even if they predate hourly tracking.
-- **Compare with friends.** Create a private group or join with an invite code, choose a display name, and share the invite. You can switch between your groups, refresh today's rankings, or leave a group. The fewest Reels rank first. A member whose count has yet to sync appears as **Waiting for sync**.
-- **Manage tracking access.** The welcome screen lets you set up tracking or explore first. You can check the current permission in **Settings** and turn tracking off at any time in Android Accessibility settings.
-- **Choose your appearance.** Open **Settings → Appearance** to pick **System**, **Light**, or **Dark**. Your choice stays on the device and applies across screens.
-- **Watch DOOM carry his couch between screens.** His SVG walk cycle animates the legs, tail, and couch as separate parts. The interface supports larger system text and skips the mascot transition when reduced motion or a screen reader is enabled.
+- **Count Reels automatically on Android.** With Accessibility tracking enabled, DOOMscroll watches window and pager metadata in Instagram (`com.instagram.android`) and counts a distinct Reel after it stays visible and unobstructed in the full-screen Reels viewer for at least **2 seconds**. Quick skips, modal overlays (comments or share sheets), switching apps, or locking the screen suspend or cancel the pending count.
+- **Track today and midnight rollovers.** **Today** shows your live **Reels today** count for the current local calendar date, updates automatically when returning to the app or crossing midnight, and shows your current Accessibility tracking status.
+- **Review last week & 14-day history.** Expand **Previous week** on **Today** for the total across the last completed Monday–Sunday week and a day-by-day breakdown. Older pre-hourly totals from earlier builds are preserved separately as **Undated reels**.
+- **Inspect hourly activity.** Tap **Hourly activity** on **Today**—or tap any day in **Previous week**—to view a 24-hour bar chart, your **Most active** hour(s), and an expandable hour-by-hour count list. Hourly history stays strictly on your device.
+- **Compare in Private Groups (optional).** Sign in or create a username-and-password account, then **Create group** or **Join with code** using a 16-character invite code. Your `@username` serves as your display name, today's Android total syncs automatically when DOOMscroll enters the foreground, and **Refresh rankings** updates the board. Fewest Reels rank first (`Waiting for sync` for members without a synced count for that day), and leaving a group removes your shared totals from it.
+- **Customize appearance & settings.** Open **Settings** from **Today** to choose **System**, **Light**, or **Dark** (**After Hours**) mode, check or open **Android Accessibility settings**, toggle **DOOM’s commentary**, and review privacy details.
+- **Watch DOOM walk between screens.** DOOM is rendered as lightweight inline SVG artwork (`phone`, `seated`, `chart`, and `invite` poses) with a 24-keyframe walk cycle that animates his legs, tail, and couch independently across screen transitions. The interface scales cleanly for compact screens and larger system font sizes, and skips mascot transitions automatically when reduced motion or a screen reader is enabled.
 
 ## App previews
 
-These stills from the design review show the main flows in Light and After Hours. Counts in the previews are examples.
+These stills from the design review show the main flows in **Light** and **Dark (After Hours)** themes. Counts in the previews are examples.
 
 <p>
   <img src="docs/images/light-welcome.png" alt="Light mode welcome screen with the possum mascot and tracking setup button" width="23%">
@@ -36,11 +36,13 @@ These stills from the design review show the main flows in Light and After Hours
 
 ## Install on Android
 
-Build and install the app from source. The native Android build includes the Accessibility service that powers tracking. Expo Go, iOS, and web cannot run that service.
+Build and install the app from source. The native Android build includes the Kotlin Accessibility service that powers Reel detection—Expo Go, iOS, and web cannot run that service.
 
-1. Install Node.js 22 LTS (22.13 or later), JDK 17, and Android Studio. In Android Studio's SDK Manager, install Android SDK Platform 37, Build-Tools 37.0.0, NDK 27.1.12297006, and the Android SDK Command-line Tools. Set `ANDROID_HOME` to the SDK directory.
-2. Start an Android emulator or connect an Android phone with USB debugging enabled. Use a phone with Instagram installed to try live tracking.
-3. Clone the repository, install dependencies, and select your device when prompted.
+> **Status note:** Native Android builds and unit tests are in place (`1.0.0-beta.5` / `versionCode 4`), while physical-device compatibility verification against live Instagram builds is still pending.
+
+1. Install Node.js 22 LTS (22.13 or later), JDK 17, and Android Studio. In Android Studio's SDK Manager, install **Android SDK Platform 37**, **Build-Tools 37.0.0**, **NDK 27.1.12297006**, and the **Android SDK Command-line Tools**. Set `ANDROID_HOME` to the SDK directory.
+2. Start an Android emulator or connect an Android phone with USB debugging enabled. Use a phone with Instagram installed to test live tracking.
+3. Clone the repository, install dependencies, and deploy to your device:
 
    ```bash
    git clone https://github.com/rohanbagel/DOOMscroll.git
@@ -49,40 +51,50 @@ Build and install the app from source. The native Android build includes the Acc
    npm run android -- --device
    ```
 
-See the [Android setup and verification guide](DOOMSCROLL_TRACKER_SETUP.md) for native build details, Windows emulator troubleshooting, and test commands.
+4. If upgrading an older workspace that previously bundled the PNG motion atlas, run `./gradlew clean` (or `.\gradlew.bat clean` in PowerShell) inside `app/android` before rebuilding.
+
+See the [Android setup and verification guide](DOOMSCROLL_TRACKER_SETUP.md) for prebuild commands, Windows Metro/CMake notes, lint/typecheck/unit test commands (`npm run lint`, `npm run typecheck`, `npm run test:groups`, and `:reel-tracker:testDebugUnitTest`), and manual verification checklists.
 
 ## Start tracking
 
-1. Open DOOMscroll and tap **Set up tracking** from the welcome screen or **Today**.
-2. Tap **Open Android Settings**. Under the installed Accessibility services, select **DOOMscroll** and enable it.
+1. Open DOOMscroll and tap **Set up tracking** on the welcome screen or on **Today** (or choose **Explore first** to browse before granting permission).
+2. Tap **Open Android Settings**. Under installed Accessibility services, select **DOOMscroll** and enable it.
 3. Return to DOOMscroll and confirm that **Tracking is on**. Tap **Continue** if prompted.
-4. Open Instagram's full-screen Reels viewer and watch a Reel for at least two seconds. Return to **Today** to check your count. For a breakdown, open **Hourly activity** or select a date under **Previous week**.
+4. Open Instagram's full-screen Reels viewer and watch a Reel for at least two seconds. Return to **Today** to check your count, tap **Hourly activity** for today's chart, or expand **Previous week** to inspect prior days.
 
 ## Set up Private Groups
 
-Supabase is optional for personal use. It stores invite codes, group membership, and daily leaderboard totals. It also hosts DOOM’s comment catalog. The app includes a built-in copy for offline use and uses the Reel count locally to pick a line.
+Supabase is optional for personal use. When configured, it stores username accounts, invite codes, group memberships, daily leaderboard totals, and DOOM's remote commentary catalog (while the app keeps a built-in 372-line copy for offline use).
 
 1. Open your dedicated DOOMscroll project in the [Supabase dashboard](https://supabase.com/dashboard), or create one if you are starting fresh.
-2. Under **Authentication → Sign In / Providers**, enable the **Email** provider and allow new users to sign up. Turn off **Confirm email** because DOOMscroll translates usernames into internal addresses that have no inbox. To let existing anonymous members upgrade in place, also turn off **Secure email change**. You can disable new anonymous sign-ins after deploying the updated app.
-3. In **SQL Editor → New query**, paste and run the complete contents of each pending migration, one file at a time. For a fresh project, run the [original leaderboard](supabase/migrations/20261125000000_create_leaderboard.sql) and [Private Groups](supabase/migrations/20261129000000_create_private_groups.sql) migrations first. If Private Groups already works on your hosted project, start with the three files below. Run each migration once, in this order:
+2. Under **Authentication → Sign In / Providers**, enable the **Email** provider and allow new users to sign up. Turn off **Confirm email** because DOOMscroll maps usernames to internal addresses (`@accounts.doomscroll.invalid`) that have no inbox. To let existing anonymous members upgrade in place, also turn off **Secure email change**. You can disable new anonymous sign-ins after deploying the updated app.
+3. In **SQL Editor → New query**, paste and run each migration in [supabase/migrations](supabase/migrations) one file at a time, in filename order:
 
-   1. [Create the DOOM comments table](supabase/migrations/20261201000000_create_doom_comments.sql). This enables row-level security and allows the app to read enabled remarks.
-   2. [Seed DOOM’s remarks](supabase/migrations/20261201000001_seed_doom_comments.sql). This loads the initial 372 lines.
-   3. [Require username accounts for Groups](supabase/migrations/20261201000002_require_group_accounts.sql). This makes the database enforce the account requirement for creating or joining a group.
+   1. [Initial leaderboard](supabase/migrations/20261125000000_create_leaderboard.sql)
+   2. [Private Groups](supabase/migrations/20261129000000_create_private_groups.sql)
+   3. [Create the DOOM comments table](supabase/migrations/20261201000000_create_doom_comments.sql) — enables row-level security and allows clients to read enabled remarks.
+   4. [Seed DOOM’s remarks](supabase/migrations/20261201000001_seed_doom_comments.sql) — loads the 372 starter remarks.
+   5. [Require username accounts for Groups](supabase/migrations/20261201000002_require_group_accounts.sql) — enforces account authentication for creating or joining groups.
 
-4. Copy [`app/.env.example`](app/.env.example) to `app/.env.local` and fill in the project's URL and public publishable key. Expo bundles these public values with the app, so keep database passwords and service-role keys out of this file.
+   *(If Private Groups already works on your hosted project, you only need to run the three `20261201` migrations.)*
+
+4. Copy [`app/.env.example`](app/.env.example) to `app/.env.local` and fill in your Supabase project URL and public publishable key. Expo bundles these `EXPO_PUBLIC_` values into the client, so never put database passwords or service-role keys in this file.
 
    ```dotenv
    EXPO_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
    EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_YOUR_KEY
    ```
 
-5. Restart Expo and reload the local build so it picks up the new values. Open **Groups**, then choose **Create group** or **Join with code**. Sign in or create an account with a username and password to continue. Use **Share invite** to invite friends and **Refresh rankings** to update the board.
+5. Restart Expo and reload your build so it picks up the environment variables. Open **Groups**, then choose **Create group** or **Join with code**. Sign in or create an account (3–24 letters, numbers, or underscores; 8+ character password) to continue. Use **Share invite** to send the code to friends and **Refresh rankings** to update the board.
 
-Rankings use the phone's local date. If you already joined using an anonymous session, choose **Create account** while that session is still active to keep your group memberships and shared totals. Store your password in a password manager. Username accounts currently have no password reset.
+Rankings use the phone's local calendar date. If you previously joined using an anonymous session, choose **Create account** while that session is active to keep your existing group memberships and shared totals. Store your password in a password manager—username accounts currently have no password reset.
 
 ## Privacy
 
-The Android Accessibility service uses Instagram's window, view, and page-position metadata to detect the full-screen Reels viewer. It does not read captions, usernames, comments, or messages. Your hours and personal history are stored on your device. When you join a private group, its members can see your display name and synced daily totals. Leaving a group removes your shared totals from that group.
+- The Android Accessibility service inspects window, view, and pager-position metadata (`clips_viewer_view_pager`) for Instagram (`com.instagram.android`) only to recognize the full-screen Reels viewer. It does **not** read captions, usernames, comments, or messages.
+- Daily history (14 days), hourly counts, appearance preference, and DOOM commentary state stay locally on your device.
+- When you join a private group, members of that group see your `@username` and synced daily Reel totals. Leaving a group removes your shared totals from that group.
 
-DOOMscroll is built with Expo, React Native, TypeScript, and a Kotlin Android tracking module.
+## Tech stack & license
+
+DOOMscroll is built with Expo (SDK 58), React Native, TypeScript, React Native Reanimated & SVG, a custom Kotlin Android Accessibility module ([`app/modules/reel-tracker`](app/modules/reel-tracker)), and optional Supabase backend migrations. Licensed under the [MIT License](app/LICENSE).
