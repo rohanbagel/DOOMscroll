@@ -21,3 +21,13 @@ export function fullDoomBounds(x: number, y: number, displayWidth: number): Doom
   const frame = doomFrame(displayWidth);
   return { x: x - frame.insetX, y: y - frame.insetY, width: frame.width };
 }
+
+export function doomArc(start: DoomBounds, end: DoomBounds, t: number): DoomBounds {
+  'worklet';
+  const lift = Math.min(36, 9 + Math.abs(end.x - start.x) * 0.12);
+  return {
+    width: start.width + (end.width - start.width) * t,
+    x: start.x + (end.x - start.x) * t,
+    y: start.y + (end.y - start.y) * t - Math.sin(Math.PI * t) * lift,
+  };
+}

@@ -4,7 +4,7 @@ import { AccessibilityInfo, BackHandler, Platform, StyleSheet, View, useWindowDi
 import Animated, { Easing, cancelAnimation, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { doomFrame, frameHeight, frameWidth, type DoomBounds } from '@/lib/doomMotionGeometry';
+import { doomArc, doomFrame, frameHeight, frameWidth, type DoomBounds } from '@/lib/doomMotionGeometry';
 import { measureDoomWaypoint, type NativeView } from '@/lib/doomWaypoints';
 
 import { DoomVector, type DoomPose } from './DoomVector';
@@ -206,11 +206,7 @@ export function DoomMotionProvider({ children }: { children: ReactNode }) {
   const end = journey?.end ?? start;
   const overlay = useAnimatedStyle(() => {
     if (!start || !end) return { opacity: 0 };
-    const t = progress.get();
-    const width = start.width + (end.width - start.width) * t;
-    const x = start.x + (end.x - start.x) * t;
-    const lift = Math.min(36, 9 + Math.abs(end.x - start.x) * 0.12);
-    const y = start.y + (end.y - start.y) * t - Math.sin(Math.PI * t) * lift;
+    const { x, y, width } = doomArc(start, end, progress.get());
     return { opacity: 1, transform: [
       { translateX: x + (width - frameWidth) / 2 },
       { translateY: y + (width - frameWidth) * frameHeight / frameWidth / 2 },
