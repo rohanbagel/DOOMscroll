@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import Svg, { ClipPath, Defs, G, Path } from 'react-native-svg';
 
 import outlines from '@/assets/images/doom-vectors.json';
@@ -6,7 +7,7 @@ export type DoomPose = 'phone' | 'seated' | 'chart' | 'invite';
 type DrawingName = keyof typeof outlines;
 type Drawing = { ink: string; paper: string; shade?: string };
 
-export function DoomVector({ pose, width, height, torsoOnly = false }: {
+export const DoomVector = memo(function DoomVector({ pose, width, height, torsoOnly = false }: {
   pose: DrawingName;
   width: number;
   height: number;
@@ -27,4 +28,4 @@ export function DoomVector({ pose, width, height, torsoOnly = false }: {
       </G>
     </Svg>
   );
-}
+});

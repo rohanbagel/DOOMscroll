@@ -34,7 +34,9 @@ export const DoomWalkingRig = memo(function DoomWalkingRig({ progress, width, he
         </Animated.View>
         <WalkingLeg progress={progress} scale={scale} rear />
         <WalkingLeg progress={progress} scale={scale} rear={false} />
-        <DoomVector pose="actor" width={width} height={height} torsoOnly />
+        <Animated.View renderToHardwareTextureAndroid style={StyleSheet.absoluteFill}>
+          <DoomVector pose="actor" width={width} height={height} torsoOnly />
+        </Animated.View>
       </Animated.View>
     </Animated.View>
   );
