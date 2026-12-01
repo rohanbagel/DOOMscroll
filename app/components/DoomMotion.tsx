@@ -1,21 +1,17 @@
 import { router, useFocusEffect, usePathname } from 'expo-router';
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { AccessibilityInfo, BackHandler, Image, Platform, StyleSheet, View, useWindowDimensions, type ViewStyle } from 'react-native';
+import { AccessibilityInfo, BackHandler, Platform, StyleSheet, View, useWindowDimensions, type ViewStyle } from 'react-native';
 import Animated, { Easing, cancelAnimation, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import atlas from '@/assets/images/doom-motion.json';
 
+import { DoomVector, DoomVectorJourney, type DoomPose } from './DoomVector';
+
 const artwork = require('../assets/images/doom-motion.png');
 const poses = { phone: 0, seated: 1, chart: 2, invite: 3 };
-const restingArtwork = {
-  phone: require('../assets/images/doom-phone.png'),
-  seated: require('../assets/images/doom-seated.png'),
-  chart: require('../assets/images/doom-chart.png'),
-  invite: require('../assets/images/doom-invite.png'),
-};
+const poseNames = ['phone', 'seated', 'chart', 'invite'] as const;
 const frameRatio = atlas.width / atlas.height;
 const restTopFraction = 40 / atlas.width;
-type Pose = keyof typeof poses;
 type Landing = { x: number; y: number; width: number; pose: number };
 type NativeView = ComponentRef<typeof View>;
 type Waypoint = { view: NativeView; pose: number };
@@ -58,7 +54,7 @@ export function useDoomStackBack() {
 
 export function DoomSpot({ name, pose = 'seated', width, style }: {
   name: string;
-  pose?: Pose;
+  pose?: DoomPose;
   width?: number;
   style?: ViewStyle;
 }) {
@@ -88,17 +84,9 @@ export function DoomSpot({ name, pose = 'seated', width, style }: {
         height: frameHeight - topPadding,
         opacity: playing && movingFrom === name ? 0 : 1,
       }, style]}>
-      <Image
-        source={restingArtwork[pose]}
-        resizeMode="contain"
-        resizeMethod="scale"
-        fadeDuration={0}
-        style={[styles.image, {
-          width: displayWidth,
-          height: frameHeight,
-          top: -topPadding,
-        }]}
-      />
+      <View style={[styles.image, { top: -topPadding }]}>
+        <DoomVector pose={pose} width={displayWidth} height={frameHeight} />
+      </View>
     </View>
   );
 }
@@ -117,7 +105,10 @@ export function DoomMotionProvider({ children }: { children: ReactNode }) {
   const [artReady, setArtReady] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [movingFrom, setMovingFrom] = useState<string | null>(null);
+  const [vectorMotion, setVectorMotion] = useState(false);
+  const [vectorLanding, setVectorLanding] = useState<DoomPose>('seated');
   const cell = useSharedValue(0);
+  const vectorProgress = useSharedValue(0);
   const x = useSharedValue(0);
   const y = useSharedValue(0);
   const zoom = useSharedValue(1);
@@ -149,12 +140,13 @@ export function DoomMotionProvider({ children }: { children: ReactNode }) {
       pending.forEach(clearTimeout);
       pending.clear();
       cancelAnimation(cell);
+      cancelAnimation(vectorProgress);
       cancelAnimation(x);
       cancelAnimation(y);
       cancelAnimation(zoom);
       cancelAnimation(opacity);
     };
-  }, [cell, x, y, zoom, opacity]);
+  }, [cell, vectorProgress, x, y, zoom, opacity]);
 
   const register = useCallback((name: string, view: NativeView, pose: number) => {
     const entry = { view, pose };
@@ -226,6 +218,7 @@ export function DoomMotionProvider({ children }: { children: ReactNode }) {
     active.current = false;
     setPlaying(false);
     setMovingFrom(null);
+    setVectorMotion(false);
   }
 
   function run(action: () => void, { to, reverse = false }: MotionOptions = {}) {
@@ -238,23 +231,31 @@ export function DoomMotionProvider({ children }: { children: ReactNode }) {
     active.current = true;
     const origin = path.current;
     const direction = reverse ? 0 : 1;
+    const useVector = origin === '/' && to === '/activity' && !reverse;
     locate(origin, (start) => {
       const rise = 650;
       const haul = 1050;
       const park = 510;
       setMovingFrom(origin);
       setPlaying(true);
+      setVectorMotion(useVector);
+      if (useVector) {
+        setVectorLanding('seated');
+        vectorProgress.set(0);
+        vectorProgress.set(withTiming(1, { duration: rise, easing: Easing.linear }));
+      }
       cell.set(atlas.rest[start.pose]);
       x.set(start.x + (start.width - atlas.width) / 2);
       y.set(start.y + (start.width / frameRatio - atlas.height) / 2);
       zoom.set(start.width / atlas.width);
       opacity.set(1);
-      strip(atlas.rise[direction][start.pose], rise);
+      if (!useVector) strip(atlas.rise[direction][start.pose], rise);
       const center = { ...start, x: (viewport.width - start.width) / 2 };
       move(center, rise + 400);
 
       later(() => {
-        strip(atlas.haul[direction], haul);
+        if (useVector) vectorProgress.set(withTiming(2, { duration: haul, easing: Easing.linear }));
+        else strip(atlas.haul[direction], haul);
         later(() => {
           try {
             action();
@@ -264,10 +265,12 @@ export function DoomMotionProvider({ children }: { children: ReactNode }) {
           }
           later(() => {
             locate(to ?? path.current, (landing) => {
+              if (useVector) setVectorLanding(poseNames[landing.pose] ?? 'seated');
               setMovingFrom(to ?? path.current);
               move(landing, 495);
               later(() => {
-                strip(atlas.park[direction][landing.pose], park);
+                if (useVector) vectorProgress.set(withTiming(3, { duration: park, easing: Easing.linear }));
+                else strip(atlas.park[direction][landing.pose], park);
                 later(finishMotion, park);
               }, 495);
             });
@@ -305,8 +308,10 @@ export function DoomMotionProvider({ children }: { children: ReactNode }) {
             onLoad={() => setArtReady(true)}
             resizeMode="stretch"
             fadeDuration={0}
-            style={[styles.image, { width: atlas.atlasWidth, height: atlas.atlasHeight }, image]}
+            style={[styles.image, { width: atlas.atlasWidth, height: atlas.atlasHeight, opacity: vectorMotion ? 0 : 1 }, image]}
           />
+          {vectorMotion && <DoomVectorJourney progress={vectorProgress} landing={vectorLanding}
+            width={atlas.width} height={atlas.height} />}
         </Animated.View>
       </View>
     </Context.Provider>
