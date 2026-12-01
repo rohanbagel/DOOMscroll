@@ -24,16 +24,22 @@ export function GroupInvite({ group }: { group: ReelGroup }) {
 
   return (
     <View style={[styles.invite, { backgroundColor: colors.accentSurface, borderColor: colors.border }]}>
-      <Text style={[styles.label, { color: colors.secondaryText }]}>Invite code</Text>
-      <Text selectable accessibilityLabel={`Invite code ${code.split('').join(' ')}`} style={[styles.code, { color: colors.text }]}>{code}</Text>
-      {Platform.OS !== 'web' && <GroupButton title="Share invite" onPress={() => void shareInvite()} />}
+      <View style={styles.row}>
+        <View style={styles.copy}>
+          <Text style={[styles.label, { color: colors.secondaryText }]}>Invite code</Text>
+          <Text selectable accessibilityLabel={`Invite code ${code.split('').join(' ')}`} style={[styles.code, { color: colors.text }]}>{code}</Text>
+        </View>
+        {Platform.OS !== 'web' && <GroupButton title="Share invite" onPress={() => void shareInvite()} />}
+      </View>
       {failed && <GroupMessage announce>Sharing is unavailable. Select and copy the invite code above.</GroupMessage>}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  invite: { alignItems: 'flex-start', gap: 8, borderRadius: radius.panel, borderWidth: StyleSheet.hairlineWidth, padding: 16 },
+  invite: { gap: 8, borderRadius: radius.panel, borderWidth: StyleSheet.hairlineWidth, padding: 12 },
+  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
+  copy: { flexGrow: 1, flexShrink: 1, flexBasis: 104, gap: 2 },
   label: { fontWeight: '600', fontSize: 14 },
   code: { fontSize: 19, fontWeight: '700', letterSpacing: 1, fontVariant: ['tabular-nums'] },
 });

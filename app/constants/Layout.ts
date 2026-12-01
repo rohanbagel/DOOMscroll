@@ -14,3 +14,9 @@ export const radius = {
 } as const;
 
 export const touchTarget = 48;
+
+export const compactScreen = {
+  paddingHorizontal: spacing.lg,
+  paddingVertical: spacing.md,
+  gap: spacing.md,
+} as const;

@@ -5,13 +5,14 @@ import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
 import { radius, spacing, touchTarget } from '@/constants/Layout';
 
-export function ActionButton({ title, onPress, disabled, primary, quiet, dark }: {
+export function ActionButton({ title, onPress, disabled, primary, quiet, dark, expanded }: {
   title: string;
   onPress: () => void;
   disabled?: boolean;
   primary?: boolean;
   quiet?: boolean;
   dark?: boolean;
+  expanded?: boolean;
 }) {
   const [focused, setFocused] = useState(false);
   const scheme = useColorScheme();
@@ -19,7 +20,7 @@ export function ActionButton({ title, onPress, disabled, primary, quiet, dark }:
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled }}
+      accessibilityState={{ disabled, expanded }}
       disabled={disabled}
       onPress={onPress}
       onFocus={() => setFocused(true)}

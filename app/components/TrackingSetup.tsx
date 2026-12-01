@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { ActionButton } from '@/components/ActionButton';
 import { DoomSpot } from '@/components/DoomMotion';
 import { useColorScheme } from '@/components/useColorScheme';
+import { useCompactViewport } from '@/components/useCompactViewport';
 import Colors from '@/constants/Colors';
 import { radius, spacing } from '@/constants/Layout';
 import { useTrackingAccess } from '@/lib/useTrackingAccess';
@@ -12,6 +13,7 @@ export function TrackingSetup({ onDone, dark }: { onDone: () => void; dark?: boo
   const path = usePathname();
   const scheme = useColorScheme();
   const colors = Colors[dark ? 'dark' : scheme];
+  const compact = useCompactViewport();
   const { enabled, available, status, unavailable, open, openingFailed } = useTrackingAccess();
 
   return (
@@ -23,25 +25,20 @@ export function TrackingSetup({ onDone, dark }: { onDone: () => void; dark?: boo
         <Text style={[styles.body, { color: colors.secondaryText }]}>
           {enabled
             ? 'Your daily Reel count will appear on Today as you watch.'
-            : 'DOOMscroll needs Android Accessibility access to detect Instagram Reels and count them as you watch.'}
+            : 'Enable Android Accessibility to count full-screen Instagram Reels as you watch.'}
         </Text>
       </View>
-      <View style={[styles.panel, { backgroundColor: colors.accentSurface }]}>
+      <View style={[styles.panel, compact && styles.compactPanel, { backgroundColor: colors.accentSurface }]}>
         <Text accessibilityLiveRegion="polite" style={[styles.status, { color: colors.accent }]}>{status}</Text>
         <Text style={[styles.body, { color: colors.text }]}>
           {!available ? unavailable : enabled
             ? 'You can turn tracking off anytime in Android Accessibility settings.'
-            : 'Open Android Settings, select DOOMscroll under installed services, and turn it on.'}
+            : 'Select DOOMscroll under installed services, turn it on, then return here.'}
         </Text>
-        {!enabled && available && (
-          <Text style={[styles.body, { color: colors.secondaryText }]}>
-            Return here to confirm that tracking is on.
-          </Text>
-        )}
       </View>
       {!enabled && available && (
         <Text style={[styles.body, { color: colors.secondaryText }]}>
-          DOOMscroll detects when the full-screen Instagram Reels viewer is open. Hourly activity stays on this device.
+          Hourly activity stays on this device.
         </Text>
       )}
       {openingFailed && (
@@ -49,9 +46,9 @@ export function TrackingSetup({ onDone, dark }: { onDone: () => void; dark?: boo
           Couldn’t open Android Settings. Try again or open Accessibility from the Settings app.
         </Text>
       )}
-      <DoomSpot name={path} pose={enabled ? 'phone' : 'seated'} width={144}
+      <DoomSpot name={path} pose={enabled ? 'phone' : 'seated'} width={compact ? 88 : 144}
         style={styles.doom} />
-      <View style={styles.actions}>
+      <View style={[styles.actions, compact && styles.compactActions]}>
         {available && !enabled && (
           <ActionButton title="Open Android Settings" onPress={open} primary dark={dark} />
         )}
@@ -67,7 +64,9 @@ const styles = StyleSheet.create({
   title: { fontSize: 30, fontWeight: '800', letterSpacing: -0.8 },
   body: { fontSize: 16, lineHeight: 23 },
   panel: { padding: spacing.lg, borderRadius: radius.panel, gap: spacing.sm },
+  compactPanel: { padding: spacing.md },
   doom: { alignSelf: 'flex-end' },
   status: { fontSize: 17, fontWeight: '700' },
   actions: { marginTop: 'auto', paddingTop: 4, gap: 6 },
+  compactActions: { marginTop: 0 },
 });

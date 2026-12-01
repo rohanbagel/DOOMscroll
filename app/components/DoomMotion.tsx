@@ -7,7 +7,14 @@ import atlas from '@/assets/images/doom-motion.json';
 
 const artwork = require('../assets/images/doom-motion.png');
 const poses = { phone: 0, seated: 1, chart: 2, invite: 3 };
+const restingArtwork = {
+  phone: require('../assets/images/doom-phone.png'),
+  seated: require('../assets/images/doom-seated.png'),
+  chart: require('../assets/images/doom-chart.png'),
+  invite: require('../assets/images/doom-invite.png'),
+};
 const frameRatio = atlas.width / atlas.height;
+const restTopFraction = 40 / atlas.width;
 type Pose = keyof typeof poses;
 type Landing = { x: number; y: number; width: number; pose: number };
 type NativeView = ComponentRef<typeof View>;
@@ -49,17 +56,21 @@ export function useDoomStackBack() {
   return back;
 }
 
-export function DoomSpot({ name, pose = 'seated', width = 132, style }: {
+export function DoomSpot({ name, pose = 'seated', width, style }: {
   name: string;
   pose?: Pose;
   width?: number;
   style?: ViewStyle;
 }) {
   const { register, playing, movingFrom } = useDoomMotion();
+  const { width: windowWidth } = useWindowDimensions();
   const view = useRef<NativeView>(null);
-  const scale = width / atlas.width;
+  const displayWidth = width === undefined
+    ? Math.min(156, windowWidth * 0.4)
+    : Math.min(width, windowWidth * 0.6);
+  const frameHeight = displayWidth / frameRatio;
+  const topPadding = displayWidth * restTopFraction;
   const index = poses[pose];
-  const frame = atlas.rest[index];
 
   useEffect(() => {
     if (view.current) return register(name, view.current, index);
@@ -72,16 +83,20 @@ export function DoomSpot({ name, pose = 'seated', width = 132, style }: {
       pointerEvents="none"
       importantForAccessibility="no-hide-descendants"
       accessibilityElementsHidden
-      style={[styles.spot, { width, height: width / frameRatio, opacity: playing && movingFrom === name ? 0 : 1 }, style]}>
+      style={[styles.spot, {
+        width: displayWidth,
+        height: frameHeight - topPadding,
+        opacity: playing && movingFrom === name ? 0 : 1,
+      }, style]}>
       <Image
-        source={artwork}
-        resizeMode="stretch"
+        source={restingArtwork[pose]}
+        resizeMode="contain"
+        resizeMethod="scale"
         fadeDuration={0}
         style={[styles.image, {
-          width: atlas.atlasWidth * scale,
-          height: atlas.atlasHeight * scale,
-          left: -(frame % atlas.columns) * atlas.width * scale,
-          top: -Math.floor(frame / atlas.columns) * atlas.height * scale,
+          width: displayWidth,
+          height: frameHeight,
+          top: -topPadding,
         }]}
       />
     </View>
@@ -183,8 +198,9 @@ export function DoomMotionProvider({ children }: { children: ReactNode }) {
     parent.measureInWindow((left, top) => {
       entry.view.measureInWindow((pageX, pageY, width, height) => {
         const localY = pageY - top;
+        // The resting image clips empty space above the pose. The overlay uses the full cell.
         finish(width > 0 && localY + height > 0 && localY < viewport.height
-          ? { x: pageX - left, y: localY, width, pose: entry.pose }
+          ? { x: pageX - left, y: localY - width * restTopFraction, width, pose: entry.pose }
           : fallback);
       });
     });

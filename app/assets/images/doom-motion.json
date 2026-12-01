@@ -1,9 +1,9 @@
 {
-  "columns": 12,
+  "columns": 16,
   "width": 160,
   "height": 120,
-  "atlasWidth": 1920,
-  "atlasHeight": 2640,
+  "atlasWidth": 2560,
+  "atlasHeight": 1920,
   "rest": [
     0,
     1,

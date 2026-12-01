@@ -4,10 +4,12 @@ import { AppState, Platform, ScrollView, StyleSheet, Text, View, useWindowDimens
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ActionButton } from '@/components/ActionButton';
 import { DoomSpot, useDoomStackBack } from '@/components/DoomMotion';
 import { useColorScheme } from '@/components/useColorScheme';
+import { useCompactViewport } from '@/components/useCompactViewport';
 import Colors from '@/constants/Colors';
-import { radius } from '@/constants/Layout';
+import { compactScreen, radius } from '@/constants/Layout';
 import { formatReelDate, formatReelHour, formatReelTotal } from '@/lib/reelHistory';
 import ReelTracker, { type ReelDay } from '@/modules/reel-tracker';
 
@@ -19,10 +21,11 @@ export default function ActivityScreen() {
   const { date } = useLocalSearchParams<{ date?: string }>();
   const colors = Colors[useColorScheme()];
   const { width, fontScale } = useWindowDimensions();
-  const compact = width < 360 || fontScale >= 1.35;
-  const ticks = compact ? [0, 12] : [0, 6, 12, 18];
+  const compact = useCompactViewport();
+  const ticks = width < 360 || fontScale >= 1.35 ? [0, 12] : [0, 6, 12, 18];
   useDoomStackBack();
   const [day, setDay] = useState<ReelDay | null>();
+  const [expandedDate, setExpandedDate] = useState<string>();
 
   useFocusEffect(useCallback(() => {
     function refresh() {
@@ -42,6 +45,7 @@ export default function ActivityScreen() {
   }, [date]));
 
   const currentDay = day?.date === date ? day : undefined;
+  const expanded = expandedDate !== undefined && expandedDate === date;
   const hours = currentDay?.hours;
   const peak = hours ? Math.max(...hours) : 0;
   const recorded = hours?.reduce((sum, count) => sum + count, 0) ?? 0;
@@ -51,25 +55,28 @@ export default function ActivityScreen() {
 
   return (
     <SafeAreaView edges={['left', 'right', 'bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView bounces={false} contentContainerStyle={[styles.content, compact && compactScreen]}>
         {currentDay ? (
           <>
             <Text accessibilityRole="header" style={[styles.date, { color: colors.text }]}>{formatReelDate(currentDay.date)}</Text>
-            <View style={[styles.panel, { borderColor: colors.border, backgroundColor: colors.accentSurface }]}>
-              <Text style={[styles.total, { color: colors.text }]}>{formatReelTotal(currentDay.count)}</Text>
-              {busiest.length > 0 && (
-                <Text style={[styles.body, { color: colors.text }]}>
-                  {busiest.length === 1
-                    ? `Most active: ${hourRange(busiest[0])}`
-                    : `${busiest.length} hours tied for most active`}
-                </Text>
-              )}
+            <View style={[styles.panel, compact && styles.compactPanel, { borderColor: colors.border, backgroundColor: colors.accentSurface }]}>
+              <View style={styles.summary}>
+                <Text style={[styles.total, compact && styles.compactTotal, { color: colors.text }]}>{formatReelTotal(currentDay.count)}</Text>
+                {busiest.length > 0 && (
+                  <Text style={[styles.body, { color: colors.text }]}>
+                    {busiest.length === 1
+                      ? `Most active: ${hourRange(busiest[0])} · ${formatReelTotal(peak)}`
+                      : `${busiest.length} hours tied for most active · ${formatReelTotal(peak)} each`}
+                  </Text>
+                )}
+              </View>
+              {peak > 0 && <DoomSpot name="/activity" pose="chart" width={compact ? 96 : 120} />}
             </View>
             {hours && peak > 0 ? (
               <>
                 <Animated.View entering={FadeIn.duration(260)}
                   accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                  <View style={[styles.graph, { borderColor: colors.border }]}>
+                  <View style={[styles.graph, compact && styles.compactGraph, { borderColor: colors.border }]}>
                     {hours.map((count, hour) => (
                       <View key={hour} style={styles.column}>
                         <View style={[styles.bar, {
@@ -85,22 +92,14 @@ export default function ActivityScreen() {
                     ))}
                   </View>
                 </Animated.View>
-                <View style={[styles.peak, compact && styles.compactPeak, { borderColor: colors.border }]}>
-                  <View style={styles.peakCopy}>
-                    <Text style={[styles.peakTime, { color: colors.text }]}>
-                      {busiest.length === 1 ? formatReelHour(busiest[0]) : 'Peak activity'}
-                    </Text>
-                    <Text style={[styles.body, { color: colors.secondaryText }]}>{formatReelTotal(peak)}</Text>
-                  </View>
-                  <DoomSpot name="/activity" pose="chart" width={compact ? 96 : 140} />
-                </View>
                 {recorded < currentDay.count && (
                   <Text style={[styles.body, { color: colors.secondaryText }]}>
                     Hourly data is available for {formatReelTotal(recorded)} from this day.
                   </Text>
                 )}
-                <View>
-                  <Text accessibilityRole="header" style={[styles.heading, { color: colors.text }]}>Reels by hour</Text>
+                <ActionButton title={expanded ? 'Hide hourly breakdown' : 'Show hourly breakdown'} expanded={expanded}
+                  onPress={() => setExpandedDate(expanded ? undefined : date)} />
+                {expanded && <View>
                   {hours.map((count, hour) => count > 0 && (
                     <View key={hour} style={[styles.row, { borderColor: colors.border }]}
                       accessible accessibilityLabel={`${hourRange(hour)}, ${formatReelTotal(count)}`}>
@@ -108,7 +107,7 @@ export default function ActivityScreen() {
                       <Text style={[styles.body, { color: count === peak ? colors.accent : colors.secondaryText }]}>{formatReelTotal(count)}</Text>
                     </View>
                   ))}
-                </View>
+                </View>}
               </>
             ) : (
               <>
@@ -138,15 +137,16 @@ export default function ActivityScreen() {
 const styles = StyleSheet.create({
   content: { width: '100%', maxWidth: 560, alignSelf: 'center', padding: 24, gap: 20 },
   date: { fontSize: 30, fontWeight: '800', letterSpacing: -0.6 },
-  panel: { borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.panel, padding: 16, gap: 4 },
+  panel: { borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.panel, padding: 16, gap: 8,
+    flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
+  compactPanel: { padding: 12 },
+  summary: { flexGrow: 1, flexShrink: 1, flexBasis: 140, gap: 4 },
   total: { fontSize: 37, fontFamily: Platform.OS === 'ios' ? 'Georgia' : 'serif', fontVariant: ['tabular-nums'] },
-  peak: { flexDirection: 'row', alignItems: 'center', gap: 8, borderTopWidth: StyleSheet.hairlineWidth },
-  compactPeak: { flexWrap: 'wrap', paddingVertical: 8 },
-  peakCopy: { flex: 1, gap: 3 },
-  peakTime: { fontSize: 29, fontFamily: Platform.OS === 'ios' ? 'Georgia' : 'serif' },
+  compactTotal: { fontSize: 32 },
   doom: { alignSelf: 'flex-end' },
   body: { fontSize: 16, lineHeight: 23 },
   graph: { height: 128, flexDirection: 'row', gap: 3, borderBottomWidth: StyleSheet.hairlineWidth },
+  compactGraph: { height: 104 },
   column: { flex: 1, justifyContent: 'flex-end' },
   bar: { width: '100%', borderTopLeftRadius: 3, borderTopRightRadius: 3 },
   axis: { flexDirection: 'row', marginTop: 6 },

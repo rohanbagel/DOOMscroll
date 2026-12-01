@@ -46,23 +46,29 @@ export function GroupAccountForm({ upgrading, onComplete, onCancel }: {
         {creating ? 'Create your Groups account' : 'Sign in to Private Groups'}
       </Text>
       {upgrading && creating && <GroupMessage>Add a username and password to keep your existing groups.</GroupMessage>}
-      <Text style={{ color: colors.text }}>Username</Text>
-      <TextInput accessibilityLabel="Username" style={field} autoCapitalize="none" autoCorrect={false}
-        autoComplete="username" editable={!busy} value={username} onChangeText={setUsername} />
-      <Text style={{ color: colors.text }}>Password</Text>
-      <TextInput accessibilityLabel="Password" style={field} secureTextEntry autoCapitalize="none" autoCorrect={false}
-        autoComplete={creating ? 'new-password' : 'current-password'} editable={!busy}
-        value={password} onChangeText={setPassword} onSubmitEditing={() => void submit()} />
-      {creating && <GroupMessage>Use 3–24 letters, numbers or underscores for your username and at least 8 characters for your password. Save your password somewhere safe. Password reset is currently unavailable.</GroupMessage>}
+      <View style={styles.fieldGroup}>
+        <Text style={{ color: colors.text }}>Username</Text>
+        <TextInput accessibilityLabel="Username" style={field} autoCapitalize="none" autoCorrect={false}
+          autoComplete="username" editable={!busy} value={username} onChangeText={setUsername} />
+      </View>
+      <View style={styles.fieldGroup}>
+        <Text style={{ color: colors.text }}>Password</Text>
+        <TextInput accessibilityLabel="Password" style={field} secureTextEntry autoCapitalize="none" autoCorrect={false}
+          autoComplete={creating ? 'new-password' : 'current-password'} editable={!busy}
+          value={password} onChangeText={setPassword} onSubmitEditing={() => void submit()} />
+      </View>
+      {creating && <GroupMessage>Username: 3–24 letters, numbers or underscores. Password: at least 8 characters. Save it somewhere safe. Password reset is unavailable.</GroupMessage>}
       {error && <GroupMessage announce>{error}</GroupMessage>}
       <GroupButton title={busy ? 'Please wait…' : creating ? 'Create account' : 'Sign in'} primary
         disabled={!valid || busy} onPress={() => void submit()} />
-      <GroupButton title={creating ? 'I already have an account' : 'Create an account'} disabled={busy} onPress={() => {
-        setError(null);
-        setPassword('');
-        setMode(creating ? 'signin' : 'signup');
-      }} />
-      <GroupButton title="Cancel" disabled={busy} onPress={onCancel} />
+      <View style={styles.secondaryActions}>
+        <GroupButton title={creating ? 'Sign in instead' : 'Create an account'} quiet disabled={busy} onPress={() => {
+          setError(null);
+          setPassword('');
+          setMode(creating ? 'signin' : 'signup');
+        }} />
+        <GroupButton title="Cancel" quiet disabled={busy} onPress={onCancel} />
+      </View>
     </View>
   );
 }
@@ -70,5 +76,7 @@ export function GroupAccountForm({ upgrading, onComplete, onCancel }: {
 const styles = StyleSheet.create({
   panel: { padding: 16, gap: 10, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.panel },
   title: { fontSize: 21, fontWeight: '700' },
+  fieldGroup: { gap: 4 },
   field: { minHeight: touchTarget, padding: 12, borderWidth: 1, borderRadius: radius.field, fontSize: 16 },
+  secondaryActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
 });

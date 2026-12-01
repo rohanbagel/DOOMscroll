@@ -6,13 +6,15 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ActionButton } from '@/components/ActionButton';
 import { DoomSpot, useDoomMotion, useDoomStackBack } from '@/components/DoomMotion';
 import { useColorScheme } from '@/components/useColorScheme';
+import { useCompactViewport } from '@/components/useCompactViewport';
 import Colors from '@/constants/Colors';
-import { radius } from '@/constants/Layout';
+import { compactScreen, radius } from '@/constants/Layout';
 import { commentaryEnabled, setCommentaryEnabled } from '@/lib/doomCommentary';
 import { useTrackingAccess } from '@/lib/useTrackingAccess';
 
 export default function SettingsScreen() {
   const colors = Colors[useColorScheme()];
+  const compact = useCompactViewport();
   const { run } = useDoomMotion();
   useDoomStackBack();
   const { available, enabled, status, unavailable, open, openingFailed } = useTrackingAccess();
@@ -45,8 +47,8 @@ export default function SettingsScreen() {
 
   return (
     <SafeAreaView edges={['left', 'right', 'bottom']} style={[styles.screen, { backgroundColor: colors.background }]}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={[styles.panel, { backgroundColor: colors.accentSurface }]}>
+      <ScrollView bounces={false} contentContainerStyle={[styles.content, compact && compactScreen]}>
+        <View style={[styles.panel, compact && styles.compactPanel, { backgroundColor: colors.accentSurface }]}>
           <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>Reel tracking</Text>
           <Text accessibilityLiveRegion="polite" style={[styles.status, { color: colors.accent }]}>{status}</Text>
           {!available && <Text style={[styles.body, { color: colors.secondaryText }]}>{unavailable}</Text>}
@@ -62,7 +64,7 @@ export default function SettingsScreen() {
             </Text>
           )}
         </View>
-        <View style={[styles.section, { borderColor: colors.border }]}>
+        <View style={[styles.section, compact && styles.compactPanel, { borderColor: colors.border }]}>
           <View style={styles.settingRow}>
             <Text style={[styles.settingTitle, { color: colors.text }]}>DOOM’s commentary</Text>
             <Switch accessibilityLabel="DOOM’s commentary" value={remarks ?? true}
@@ -73,16 +75,16 @@ export default function SettingsScreen() {
             Could not update commentary settings.
           </Text>}
         </View>
-        <View style={[styles.section, { borderColor: colors.border }]}>
+        <View style={[styles.section, compact && styles.compactPanel, { borderColor: colors.border }]}>
           <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>Privacy</Text>
           <Text style={[styles.body, { color: colors.secondaryText }]}>
-            DOOMscroll uses Android Accessibility to detect Instagram Reels as you watch them. Your hourly activity stays on this device.
+            Android Accessibility detects Reels as you watch. Hourly activity stays on this device.
           </Text>
           <Text style={[styles.body, { color: colors.secondaryText }]}>
-            If you join a private group, members can see your display name and synced daily Reel total. Leaving the group removes your shared totals from it.
+            Group members see your display name and synced daily total. Leaving removes your shared totals from that group.
           </Text>
         </View>
-        <DoomSpot name="/settings" width={145} style={styles.doom} />
+        <DoomSpot name="/settings" width={compact ? 88 : 145} style={styles.doom} />
       </ScrollView>
     </SafeAreaView>
   );
@@ -94,6 +96,7 @@ const styles = StyleSheet.create({
   panel: { padding: 20, borderRadius: radius.panel, gap: 12 },
   doom: { alignSelf: 'flex-end' },
   section: { borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.panel, padding: 20, gap: 10 },
+  compactPanel: { padding: 12, gap: 8 },
   title: { fontSize: 23, fontWeight: '800' },
   status: { fontSize: 17, fontWeight: '700' },
   settingRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },

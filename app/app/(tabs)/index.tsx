@@ -15,8 +15,9 @@ import { DoomCommentCard } from '@/components/DoomCommentCard';
 import { DoomSpot, useDoomMotion } from '@/components/DoomMotion';
 import { ReelHistory } from '@/components/ReelHistory';
 import { useColorScheme } from '@/components/useColorScheme';
+import { useCompactViewport } from '@/components/useCompactViewport';
 import Colors from '@/constants/Colors';
-import { radius } from '@/constants/Layout';
+import { compactScreen, radius } from '@/constants/Layout';
 import { claimDoomComment } from '@/lib/doomCommentary';
 import { doomMilestone, type DoomComment } from '@/lib/doomMilestones';
 import { formatReelDate, formatReelTotal } from '@/lib/reelHistory';
@@ -31,7 +32,7 @@ export default function TrackerScreen() {
   const colors = Colors[useColorScheme()];
   const { run } = useDoomMotion();
   const { width, fontScale } = useWindowDimensions();
-  const compact = width < 360 || fontScale >= 1.35;
+  const compact = useCompactViewport();
   const [reading, setReading] = useState<TrackerReading | null>(null);
   const [comment, setComment] = useState<DoomComment>();
   const dismissComment = useCallback(() => setComment(undefined), []);
@@ -97,7 +98,7 @@ export default function TrackerScreen() {
   } else if (reading) {
     status = reading.enabled ? 'Tracking is on' : 'Tracking is off';
     if (!reading.enabled) {
-      detail = 'Enable DOOMscroll in Android accessibility settings to count Instagram Reels.';
+      detail = 'Enable Accessibility to count Reels as you watch.';
     }
   }
 
@@ -133,9 +134,9 @@ export default function TrackerScreen() {
   return (
     <ScrollView
       style={{ backgroundColor: colors.background }}
-      contentContainerStyle={styles.content}>
-      <View style={[styles.countSection, { borderColor: colors.border, backgroundColor: colors.accentSurface }]}>
-        {comment && <DoomCommentCard remark={comment.remark} onDismiss={dismissComment} />}
+      bounces={false}
+      contentContainerStyle={[styles.content, compact && compactScreen]}>
+      <View style={[styles.countSection, compact && styles.compactPanel, { borderColor: colors.border, backgroundColor: colors.accentSurface }]}>
         <View style={styles.splitRow}>
           <Text accessibilityRole="header" style={[styles.label, { color: colors.text }]}>
             Reels today
@@ -146,14 +147,15 @@ export default function TrackerScreen() {
             </Text>
           ) : null}
         </View>
-        <View style={[styles.countRow, compact && styles.compactCountRow]}>
+        <View style={[styles.countRow, (compact || fontScale >= 1.35) && styles.compactCountRow]}>
           <Text
             accessibilityLabel={showTodayCount ? formatReelTotal(today.count) : 'Reel count unavailable'}
-            style={[styles.count, { color: colors.text }]}>
+            style={[styles.count, compact && styles.compactCount, { color: colors.text }]}>
             {showTodayCount ? today.count.toLocaleString() : '—'}
           </Text>
           <DoomSpot name="/" pose="phone" width={Math.min(162, width * (compact ? 0.32 : 0.39))} />
         </View>
+        {comment && <DoomCommentCard remark={comment.remark} onDismiss={dismissComment} />}
         {reading?.stats === null ? (
           <Text style={[styles.body, { color: colors.secondaryText }]}>
             Could not load reel counts.
@@ -161,7 +163,7 @@ export default function TrackerScreen() {
         ) : null}
       </View>
 
-      <View style={[styles.statusSection, styles.statusPanel, { borderColor: colors.border }]}>
+      <View style={[styles.statusSection, styles.statusPanel, compact && styles.compactPanel, { borderColor: colors.border }]}>
         <View accessibilityLiveRegion="polite" style={styles.statusText}>
           <Text accessibilityRole="header" style={[styles.status, { color: colors.text }]}>
             {status}
@@ -220,8 +222,7 @@ const styles = StyleSheet.create({
     maxWidth: 560,
     alignSelf: 'center',
     paddingHorizontal: 24,
-    paddingTop: 24,
-    paddingBottom: 40,
+    paddingVertical: 24,
     gap: 24,
   },
   countSection: {
@@ -230,6 +231,8 @@ const styles = StyleSheet.create({
     padding: 16,
     gap: 2,
   },
+  compactPanel: { padding: 12 },
+  compactCount: { fontSize: 62 },
   countRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 8 },
   compactCountRow: { flexWrap: 'wrap', alignItems: 'center' },
   splitRow: {
