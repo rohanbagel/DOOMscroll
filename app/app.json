@@ -2,7 +2,7 @@
   "expo": {
     "name": "DOOMscroll",
     "slug": "doomscroll",
-    "version": "1.0.0-beta.3",
+    "version": "1.0.0-beta.4",
     "orientation": "portrait",
     "icon": "./assets/images/doom-icon.png",
     "scheme": "doomscroll",
@@ -12,7 +12,7 @@
     },
     "android": {
       "package": "com.doomscroll.tracker",
-      "versionCode": 2,
+      "versionCode": 3,
       "adaptiveIcon": {
         "backgroundColor": "#191817",
         "foregroundImage": "./assets/images/doom-adaptive.png",

@@ -12,7 +12,10 @@ const poses = { phone: 0, seated: 1, chart: 2, invite: 3 };
 const poseNames = ['phone', 'seated', 'chart', 'invite'] as const;
 const vectorMotionEnabled = process.env.EXPO_PUBLIC_DOOM_VECTOR_MOTION === '1';
 const frameRatio = atlas.width / atlas.height;
-const restTopFraction = 40 / atlas.width;
+// The resting poses share these bounds inside the full animation cell.
+const restCropTop = 44;
+const restCropHeight = 67;
+const restZoom = 80 / restCropHeight;
 type Landing = { x: number; y: number; width: number; pose: number };
 type NativeView = ComponentRef<typeof View>;
 type Waypoint = { view: NativeView; pose: number };
@@ -65,8 +68,10 @@ export function DoomSpot({ name, pose = 'seated', width, style }: {
   const displayWidth = width === undefined
     ? Math.min(156, windowWidth * 0.4)
     : Math.min(width, windowWidth * 0.6);
-  const frameHeight = displayWidth / frameRatio;
-  const topPadding = displayWidth * restTopFraction;
+  const frameWidth = displayWidth * restZoom;
+  const frameHeight = frameWidth / frameRatio;
+  const cropTop = frameWidth * restCropTop / atlas.width;
+  const cropLeft = (frameWidth - displayWidth) / 2;
   const index = poses[pose];
 
   useEffect(() => {
@@ -82,11 +87,11 @@ export function DoomSpot({ name, pose = 'seated', width, style }: {
       accessibilityElementsHidden
       style={[styles.spot, {
         width: displayWidth,
-        height: frameHeight - topPadding,
+        height: frameWidth * restCropHeight / atlas.width,
         opacity: playing && movingFrom === name ? 0 : 1,
       }, style]}>
-      <View style={[styles.image, { top: -topPadding }]}>
-        <DoomVector pose={pose} width={displayWidth} height={frameHeight} />
+      <View style={[styles.image, { top: -cropTop, left: -cropLeft }]}>
+        <DoomVector pose={pose} width={frameWidth} height={frameHeight} />
       </View>
     </View>
   );
@@ -171,7 +176,7 @@ export function DoomMotionProvider({ children }: { children: ReactNode }) {
     const parent = root.current;
     const fallback = {
       x: viewport.width * 0.58, y: viewport.height * 0.58,
-      width: Math.min(128, viewport.width * 0.36), pose: entry?.pose ?? poses.seated,
+      width: Math.min(128 * restZoom, viewport.width * 0.4), pose: entry?.pose ?? poses.seated,
     };
     if (!entry || !parent) {
       done(fallback);
@@ -191,9 +196,15 @@ export function DoomMotionProvider({ children }: { children: ReactNode }) {
     parent.measureInWindow((left, top) => {
       entry.view.measureInWindow((pageX, pageY, width, height) => {
         const localY = pageY - top;
-        // The resting image clips empty space above the pose. The overlay uses the full cell.
+        // Recover the full animation cell from the visible resting viewport.
+        const frameWidth = width * restZoom;
         finish(width > 0 && localY + height > 0 && localY < viewport.height
-          ? { x: pageX - left, y: localY - width * restTopFraction, width, pose: entry.pose }
+          ? {
+            x: pageX - left - (frameWidth - width) / 2,
+            y: localY - frameWidth * restCropTop / atlas.width,
+            width: frameWidth,
+            pose: entry.pose,
+          }
           : fallback);
       });
     });
