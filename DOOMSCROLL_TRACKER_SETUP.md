@@ -77,6 +77,8 @@ Open **Groups**, choose **Create group** or **Join with code**, and sign in or c
 
 ## 7. Build and test the Android app
 
+Use a clean Android build when upgrading a workspace that previously bundled DOOM's PNG animation atlas. Gradle can retain generated drawables from earlier builds. From `app/android`, run `./gradlew clean` (or `.\gradlew.bat clean` in PowerShell) before assembling the new APK.
+
 From `app/`, generate the Android project, check autolinking, and build on a connected device. The tracker requires this native Android build because it includes the accessibility service.
 
 ```bash
