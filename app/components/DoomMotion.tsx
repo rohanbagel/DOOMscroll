@@ -190,6 +190,15 @@ export function DoomMotionProvider({ children }: { children: ReactNode }) {
         }
         locate(name, (end) => {
           if (id !== sequence.current) return;
+          if (reducedMotion.current || screenReader.current || Date.now() > deadline) {
+            finish(id);
+            return;
+          }
+          if (end && name === origin && end.pose === source.pose &&
+              end.x === source.x && end.y === source.y && end.width === source.width) {
+            finish(id);
+            return;
+          }
           if (end && path.current === name) setJourney({ id, origin, start: source, destination: name, end, reverse });
           else probeFrame.current = requestAnimationFrame(probe);
         });
