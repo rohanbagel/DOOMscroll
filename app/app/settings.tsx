@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ActionButton } from '@/components/ActionButton';
+import { AppearanceSetting } from '@/components/AppearanceSetting';
 import { DoomSpot, useDoomMotion, useDoomStackBack } from '@/components/DoomMotion';
 import { useColorScheme } from '@/components/useColorScheme';
 import { useCompactViewport } from '@/components/useCompactViewport';
@@ -48,6 +49,7 @@ export default function SettingsScreen() {
   return (
     <SafeAreaView edges={['left', 'right', 'bottom']} style={[styles.screen, { backgroundColor: colors.background }]}>
       <ScrollView bounces={false} contentContainerStyle={[styles.content, compact && compactScreen]}>
+        <AppearanceSetting />
         <View style={[styles.panel, compact && styles.compactPanel, { backgroundColor: colors.accentSurface }]}>
           <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>Reel tracking</Text>
           <Text accessibilityLiveRegion="polite" style={[styles.status, { color: colors.accent }]}>{status}</Text>
