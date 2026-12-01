@@ -97,6 +97,13 @@ export function DoomMotionProvider({ children }: { children: ReactNode }) {
     if (id === sequence.current) setJourney(undefined);
   }, []);
 
+  const cancelPendingMotion = useCallback(() => {
+    sequence.current++;
+    if (probeFrame.current !== undefined) cancelAnimationFrame(probeFrame.current);
+    probeFrame.current = undefined;
+    cancelAnimation(progress);
+  }, [progress]);
+
   useEffect(() => {
     if (Platform.OS === 'web') return;
     let mounted = true;
@@ -122,11 +129,9 @@ export function DoomMotionProvider({ children }: { children: ReactNode }) {
       mounted = false;
       reduce.remove();
       reader.remove();
-      sequence.current++;
-      if (probeFrame.current !== undefined) cancelAnimationFrame(probeFrame.current);
-      cancelAnimation(progress);
+      cancelPendingMotion();
     };
-  }, [finish, progress]);
+  }, [cancelPendingMotion, finish]);
 
   const register = useCallback((name: string, view: NativeView, pose: DoomPose) => {
     const entry = { view, pose };
@@ -146,9 +151,8 @@ export function DoomMotionProvider({ children }: { children: ReactNode }) {
   }
 
   function run(action: () => void, { to, reverse = false }: MotionOptions = {}) {
-    const id = ++sequence.current;
-    if (probeFrame.current !== undefined) cancelAnimationFrame(probeFrame.current);
-    cancelAnimation(progress);
+    cancelPendingMotion();
+    const id = sequence.current;
     setJourney(undefined);
     if (reducedMotion.current || screenReader.current || Platform.OS === 'web') {
       action();
