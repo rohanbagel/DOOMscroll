@@ -73,7 +73,7 @@ function RootLayoutNav() {
           headerTintColor: colors.text,
           headerShadowVisible: false,
           statusBarStyle: colorScheme === 'dark' ? 'light' : 'dark',
-          animation: 'slide_from_right',
+          animation: 'none',
           headerLeft: ({ canGoBack }) => canGoBack ? <BackButton /> : null,
         }}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />

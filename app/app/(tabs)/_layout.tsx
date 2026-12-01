@@ -29,7 +29,7 @@ function AppTabs() {
   return (
     <Tabs
       screenOptions={{
-        animation: 'shift',
+        animation: 'none',
         tabBarActiveTintColor: colors.accent,
         tabBarItemStyle: { minHeight: touchTarget },
         tabBarLabelStyle: { fontWeight: '600' },
