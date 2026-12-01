@@ -15,7 +15,8 @@ DOOM has 372 sarcastic remarks tied to daily Reel milestones, with new lines thr
 - **Find your busiest hours.** Open **Hourly activity** from Today or the weekly breakdown to see a 24-hour chart, the busiest hour, and exact hourly counts where available. Older totals are preserved even if they predate hourly tracking.
 - **Compare with friends.** Create a private group or join with an invite code, choose a display name, and share the invite. You can switch between your groups, refresh today's rankings, or leave a group. The fewest Reels rank first. A member whose count has yet to sync appears as **Waiting for sync**.
 - **Manage tracking access.** The welcome screen lets you set up tracking or explore first. You can check the current permission in **Settings** and turn tracking off at any time in Android Accessibility settings.
-- **Use your device preferences.** The interface follows Android's light or dark theme, supports larger system text, and respects reduced motion for the possum transitions.
+- **Choose your appearance.** Open **Settings → Appearance** to pick **System**, **Light**, or **Dark**. Your choice stays on the device and applies across screens.
+- **Watch DOOM carry his couch between screens.** His SVG walk cycle animates the legs, tail, and couch as separate parts. The interface supports larger system text and skips the mascot transition when reduced motion or a screen reader is enabled.
 
 ## App previews
 
