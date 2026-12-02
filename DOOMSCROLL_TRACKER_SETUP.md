@@ -112,9 +112,10 @@ Record the phone model, Android version, and Instagram version with the test res
 
 1. Note the starting **Reels today** count. Open the full-screen Reels viewer and stay on a distinct page for at least two seconds. Once the service has sufficient position evidence, expect one increment without needing to swipe away.
 2. Swipe past a page in under two seconds. Watch another page for at least two seconds, then stay on it while interacting with controls such as Like or playback. Expect one increment for the watched page and zero for the quick skip or control changes.
-3. Open and close comments or the share sheet, then visit Instagram Home and a profile Reels grid. During a fresh Reel, leave Instagram and return before the original two seconds elapse. Check that covered and non-viewer intervals add no counts and that the return starts a new two-second wait.
-4. Turn the accessibility service off, return to DOOMscroll, and verify **Tracking is off**. Watch a Reel and check that the saved total stays the same.
-5. Open DOOMscroll with the device offline and verify that the existing Today and history totals are available. On an upgrade from a build with a saved undated count, check that it appears separately as **Undated reels**.
+3. Let a Reel count, then open comments for at least two seconds. Close comments and stay on the same Reel for at least two more seconds. Repeat this a few times, then swipe to the next Reel and watch it for at least two seconds. Expect exactly two increments across the sequence, one per Reel.
+4. On a fresh Reel, open comments or the share sheet before two seconds elapse. Wait with the sheet open, close it, and allow a fresh two-second wait. Expect zero increments while covered and one after the full wait. Repeat with a quick exit from Instagram and check that the original timer cannot count after returning. Instagram Home and profile Reels grids should add zero counts.
+5. Turn the accessibility service off, return to DOOMscroll, and verify **Tracking is off**. Watch a Reel and check that the saved total stays the same.
+6. Open DOOMscroll with the device offline and verify that the existing Today and history totals are available. On an upgrade from a build with a saved undated count, check that it appears separately as **Undated reels**.
 
 ---
 
