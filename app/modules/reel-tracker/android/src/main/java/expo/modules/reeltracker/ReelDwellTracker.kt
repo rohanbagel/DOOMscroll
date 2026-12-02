@@ -2,16 +2,19 @@ package expo.modules.reeltracker
 
 /** Tracks visits on one caller using timestamps from a monotonic clock. */
 internal class ReelDwellTracker {
-    class PendingDwell internal constructor(val reelKey: String, val deadlineMs: Long)
+    // The pager's accessibility node can be rebuilt while the same page stays open.
+    data class ReelKey(val windowId: Int, val pageIndex: Int)
 
-    private class Visit(val reelKey: String, var counted: Boolean = false)
+    class PendingDwell internal constructor(val reelKey: ReelKey, val deadlineMs: Long)
+
+    private class Visit(val reelKey: ReelKey, var counted: Boolean = false)
 
     private var visit: Visit? = null
 
     var pendingDwell: PendingDwell? = null
         private set
 
-    fun observe(reelKey: String, nowMs: Long) {
+    fun observe(reelKey: ReelKey, nowMs: Long) {
         val currentVisit = visit
         if (currentVisit?.reelKey == reelKey) {
             if (currentVisit.counted || pendingDwell != null) return
@@ -32,7 +35,7 @@ internal class ReelDwellTracker {
     }
 
     /** A timeout can confirm only the exact pending dwell that scheduled it. */
-    fun confirm(expected: PendingDwell, revalidatedKey: String?, nowMs: Long): Boolean {
+    fun confirm(expected: PendingDwell, revalidatedKey: ReelKey?, nowMs: Long): Boolean {
         if (pendingDwell !== expected) return false
 
         if (revalidatedKey == null) {

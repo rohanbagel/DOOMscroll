@@ -32,7 +32,7 @@ class ReelAccessibilityService : AccessibilityService() {
         val index: Int,
         val scrollPageIdentity: Int? = null,
     ) {
-        val reelKey = "${pager.windowId}:${pager.nodeIdentity}:$index"
+        val reelKey = ReelDwellTracker.ReelKey(pager.windowId, index)
     }
 
     private val screenOff = object : BroadcastReceiver() {
@@ -138,7 +138,12 @@ class ReelAccessibilityService : AccessibilityService() {
             return
         }
         position = next
-        if (dwell.confirm(expected, next.reelKey, SystemClock.elapsedRealtime())) {
+        val now = SystemClock.elapsedRealtime()
+        if (previous?.pager != pager) {
+            // A rebuilt pager may represent the same visit, but breaks continuous visibility.
+            dwell.suspend()
+            dwell.observe(next.reelKey, now)
+        } else if (dwell.confirm(expected, next.reelKey, now)) {
             countStore.incrementTodayCount()
         }
         schedulePendingDwell()
