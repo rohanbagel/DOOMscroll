@@ -46,20 +46,25 @@ internal class InstagramReelParser {
         if (snapshot.obscured || !snapshot.root.visible || snapshot.windowId < 0) return Result.Unknown
 
         var pager: Node? = null
+        var hasVisiblePager = false
         val pending = ArrayDeque<Node>()
         pending.addLast(snapshot.root)
         while (pending.isNotEmpty()) {
             val node = pending.removeLast()
             if (!node.visible) continue
             if (node.modal) return Result.Unknown
-            if (node.resourceId == PAGER_RESOURCE_ID && node.fillsViewport) {
-                if (pager != null) return Result.Unknown
-                pager = node
+            if (node.resourceId == PAGER_RESOURCE_ID) {
+                hasVisiblePager = true
+                if (node.fillsViewport) {
+                    if (pager != null) return Result.Unknown
+                    pager = node
+                }
             }
             pending.addAll(node.children)
         }
 
-        val visiblePager = pager ?: return Result.NotViewer
+        // Comments can shrink the pager below the viewport threshold while leaving the Reel open.
+        val visiblePager = pager ?: return if (hasVisiblePager) Result.Unknown else Result.NotViewer
         val visiblePages = visiblePager.children.filter { it.visible && it.fillsViewport }
         if (visiblePages.size > 1) return Result.Unknown
         val reportedIndex = visiblePages.singleOrNull()?.collectionItemIndex

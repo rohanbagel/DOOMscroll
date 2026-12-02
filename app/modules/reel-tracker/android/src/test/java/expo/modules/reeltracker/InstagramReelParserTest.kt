@@ -55,11 +55,21 @@ class InstagramReelParserTest {
         val feed = Node(resourceId = "synthetic-feed", fillsViewport = true)
         val profileGrid = Node(resourceId = "synthetic-profile-grid", fillsViewport = true)
         val hiddenPager = pager().copy(visible = false)
-        val thumbnailPager = pager().copy(fillsViewport = false)
 
         assertEquals(Result.NotViewer, parse(feed, hiddenPager, scroll = scroll(3)))
-        assertEquals(Result.NotViewer, parse(profileGrid, thumbnailPager))
+        assertEquals(Result.NotViewer, parse(profileGrid))
         assertEquals(Result.NotViewer, parse(pager().copy(resourceId = "other:id/clips_viewer_view_pager")))
+    }
+
+    @Test
+    fun aShrunkenPagerSuspendsTheVisitWithoutProvingAnExit() {
+        val fullScreen = pager(pageIndex = 3)
+        val shrunk = fullScreen.copy(fillsViewport = false)
+
+        assertEquals(Result.Viewer(windowId, 3), parse(fullScreen))
+        assertEquals(Result.Unknown, parse(shrunk))
+        assertEquals(Result.Unknown, parse(shrunk, scroll = scroll(3)))
+        assertEquals(Result.NotViewer, parse(Node()))
     }
 
     @Test
