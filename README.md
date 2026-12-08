@@ -13,7 +13,7 @@ DOOM comes with 372 sarcastic remarks tied to daily Reel milestones—starting f
 - **Count Reels automatically on Android.** With Accessibility tracking enabled, DOOMscroll watches window and pager metadata in Instagram (`com.instagram.android`) and counts a distinct Reel after it stays visible and unobstructed in the full-screen Reels viewer for at least **2 seconds**. Quick skips, modal overlays (comments or share sheets), switching apps, or locking the screen suspend or cancel the pending count.
 - **Track today and midnight rollovers.** **Today** shows your live **Reels today** count for the current local calendar date, updates automatically when returning to the app or crossing midnight, and shows your current Accessibility tracking status.
 - **Review last week & 14-day history.** Expand **Previous week** on **Today** for the total across the last completed Monday–Sunday week and a day-by-day breakdown. Older pre-hourly totals from earlier builds are preserved separately as **Undated reels**.
-- **Inspect hourly activity.** Tap **Hourly activity** on **Today**—or tap any day in **Previous week**—to view a 24-hour bar chart, your **Most active** hour(s), and an expandable hour-by-hour count list. Hourly history stays strictly on your device.
+- **Inspect hourly activity.** Tap **Hourly activity** on **Today**—or tap any day in **Previous week**—to view a 24-hour bar chart, your **Most active** hour(s), and an expandable hour-by-hour count list.
 - **Compare in Private Groups (optional).** Sign in or create a username-and-password account, then **Create group** or **Join with code** using a 16-character invite code. Your `@username` serves as your display name, today's Android total syncs automatically when DOOMscroll enters the foreground, and **Refresh rankings** updates the board. Fewest Reels rank first (`Waiting for sync` for members without a synced count for that day), and leaving a group removes your shared totals from it.
 - **Customize appearance & settings.** Open **Settings** from **Today** to choose **System**, **Light**, or **Dark** (**After Hours**) mode, check or open **Android Accessibility settings**, toggle **DOOM’s commentary**, and review privacy details.
 - **Watch DOOM walk between screens.** DOOM is rendered as lightweight inline SVG artwork (`phone`, `seated`, `chart`, and `invite` poses) with a 24-keyframe walk cycle that animates his legs, tail, and couch independently across screen transitions. The interface scales cleanly for compact screens and larger system font sizes, and skips mascot transitions automatically when reduced motion or a screen reader is enabled.
@@ -62,6 +62,8 @@ See the [Android setup and verification guide](DOOMSCROLL_TRACKER_SETUP.md) for 
 3. Return to DOOMscroll and confirm that **Tracking is on**. Tap **Continue** if prompted.
 4. Open Instagram's full-screen Reels viewer and watch a Reel for at least two seconds. Return to **Today** to check your count, tap **Hourly activity** for today's chart, or expand **Previous week** to inspect prior days.
 
+If a sideloaded copy shows **Restricted setting** on Android 13 or later, check that you trust the download. Open **Settings → Apps → DOOMscroll → More (⋮) → Allow restricted settings**. Then return to **Accessibility** and enable DOOMscroll. [Android's restricted settings guide](https://support.google.com/android/answer/12623953)
+
 ## Set up Private Groups
 
 Supabase is optional for personal use. When configured, it stores username accounts, invite codes, group memberships, daily leaderboard totals, and DOOM's remote commentary catalog (while the app keeps a built-in 372-line copy for offline use).
@@ -92,7 +94,7 @@ Rankings use the phone's local calendar date. If you previously joined using an 
 ## Privacy
 
 - The Android Accessibility service inspects window, view, and pager-position metadata (`clips_viewer_view_pager`) for Instagram (`com.instagram.android`) only to recognize the full-screen Reels viewer. It does **not** read captions, usernames, comments, or messages.
-- Daily history (14 days), hourly counts, appearance preference, and DOOM commentary state stay locally on your device.
+- DOOMscroll stores daily history (14 days) and hourly counts locally. Current source builds exclude that history from Android cloud backup and device transfers. The published Beta 6 APK predates those exclusions.
 - When you join a private group, members of that group see your `@username` and synced daily Reel totals. Leaving a group removes your shared totals from that group.
 
 ## Tech stack & license

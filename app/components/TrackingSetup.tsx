@@ -1,5 +1,6 @@
 import { usePathname } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 
 import { ActionButton } from '@/components/ActionButton';
 import { DoomSpot } from '@/components/DoomMotion';
@@ -15,6 +16,8 @@ export function TrackingSetup({ onDone, dark }: { onDone: () => void; dark?: boo
   const colors = Colors[dark ? 'dark' : scheme];
   const compact = useCompactViewport();
   const { enabled, available, status, unavailable, open, openingFailed } = useTrackingAccess();
+  const [showRestrictedHelp, setShowRestrictedHelp] = useState(false);
+  const canShowRestrictedHelp = available && !enabled && Platform.OS === 'android' && Platform.Version >= 33;
 
   return (
     <>
@@ -38,7 +41,7 @@ export function TrackingSetup({ onDone, dark }: { onDone: () => void; dark?: boo
       </View>
       {!enabled && available && (
         <Text style={[styles.body, { color: colors.secondaryText }]}>
-          Hourly activity stays on this device.
+          Android backups exclude your local Reel history.
         </Text>
       )}
       {openingFailed && (
@@ -51,6 +54,18 @@ export function TrackingSetup({ onDone, dark }: { onDone: () => void; dark?: boo
       <View style={[styles.actions, compact && styles.compactActions]}>
         {available && !enabled && (
           <ActionButton title="Open Android Settings" onPress={open} primary dark={dark} />
+        )}
+        {canShowRestrictedHelp && (
+          <>
+            <ActionButton title="Seeing ‘Restricted setting’?" quiet dark={dark}
+              expanded={showRestrictedHelp} onPress={() => setShowRestrictedHelp(!showRestrictedHelp)} />
+            {showRestrictedHelp && (
+              <Text style={[styles.body, { color: colors.secondaryText }]}>
+                If you trust your download, open Settings → Apps → DOOMscroll → More (⋮) →
+                {' Allow restricted settings. Then return here and enable DOOMscroll in Accessibility.'}
+              </Text>
+            )}
+          </>
         )}
         <ActionButton title={enabled ? 'Continue' : 'Continue without tracking'} onPress={onDone}
           primary={!!enabled || !available} quiet={available && !enabled} dark={dark} />

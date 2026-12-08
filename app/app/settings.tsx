@@ -80,7 +80,7 @@ export default function SettingsScreen() {
         <View style={[styles.section, compact && styles.compactPanel, { borderColor: colors.border }]}>
           <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>Privacy</Text>
           <Text style={[styles.body, { color: colors.secondaryText }]}>
-            Android Accessibility detects Reels as you watch. Hourly activity stays on this device.
+            Android Accessibility detects Reels as you watch. Android backups exclude your local Reel history.
           </Text>
           <Text style={[styles.body, { color: colors.secondaryText }]}>
             Group members see your display name and synced daily total. Leaving removes your shared totals from that group.
