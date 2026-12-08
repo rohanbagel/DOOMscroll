@@ -38,7 +38,7 @@ These stills from the design review show the main flows in **Light** and **Dark 
 
 Build and install the app from source. The native Android build includes the Kotlin Accessibility service that powers Reel detection—Expo Go, iOS, and web cannot run that service.
 
-> **Status note:** Native Android builds and unit tests are in place (`1.0.0-beta.6` / `versionCode 5`), while physical-device compatibility verification against live Instagram builds is still pending.
+> **Status note:** Native Android builds and unit tests are in place (`1.0.0-beta.7` / `versionCode 6`), while physical-device compatibility verification against live Instagram builds is still pending.
 
 1. Install Node.js 22 LTS (22.13 or later), JDK 17, and Android Studio. In Android Studio's SDK Manager, install **Android SDK Platform 37**, **Build-Tools 37.0.0**, **NDK 27.1.12297006**, and the **Android SDK Command-line Tools**. Set `ANDROID_HOME` to the SDK directory.
 2. Start an Android emulator or connect an Android phone with USB debugging enabled. Use a phone with Instagram installed to test live tracking.
